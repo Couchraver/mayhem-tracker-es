@@ -19,6 +19,7 @@ import type {
 import { db } from "./connection";
 import { unpackRaw } from "./payloads";
 import { getPlayerRanks } from "./ranks";
+import { getAllPuuids } from "./summoner";
 import { SEASONS } from "../../shared/seasons";
 import { hideRemakes, applyQueueFilter, applySeasonFilter } from "./filters";
 import { getSetting } from "./settings";
@@ -396,6 +397,22 @@ export function getMatchFilterOptions(filters?: {
   };
 }
 
+// How many of our games each of these players is in, ourselves left out
+function getTimesMet(puuids: string[]): Map<string, number> {
+  const ours = new Set(getAllPuuids());
+  const others = puuids.filter((puuid) => !ours.has(puuid));
+  if (others.length === 0) return new Map();
+  const rows = db
+    .prepare(`
+      SELECT puuid, COUNT(DISTINCT game_id) AS games
+      FROM match_participants
+      WHERE is_remake = 0 AND puuid IN (${others.map(() => "?").join(", ")})
+      GROUP BY puuid
+    `)
+    .all(...others) as { puuid: string; games: number }[];
+  return new Map(rows.map((r) => [r.puuid, r.games]));
+}
+
 // Stats the participant rows don't carry. One game is opened at a time, so
 // reading them back out of its payload is cheaper than a column for each.
 function getPayloadStats(
@@ -453,7 +470,9 @@ function getMatchParticipants(gameId: number): MatchParticipantRecord[] {
   }
 
   const extras = getPayloadStats(gameId);
-  const ranks = getPlayerRanks(rows.map((r) => r.puuid).filter(Boolean));
+  const players = rows.map((r) => r.puuid).filter(Boolean);
+  const ranks = getPlayerRanks(players);
+  const met = getTimesMet(players);
 
   return rows.map((r) => ({
     participantId: r.participant_id,
@@ -483,6 +502,7 @@ function getMatchParticipants(gameId: number): MatchParticipantRecord[] {
     rank: ranks.get(r.puuid) ?? null,
     mitigated: extras.get(r.participant_id)?.mitigated ?? null,
     ccTime: extras.get(r.participant_id)?.ccTime ?? null,
+    met: met.get(r.puuid),
   }));
 }
 

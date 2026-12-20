@@ -92,8 +92,8 @@ export function ExportImageMessage({ message }: { message: ExportMessage | null 
       <div
         className={`max-w-[600px] truncate rounded-lg border px-3 py-2 text-xs shadow-lg shadow-black/40 ${
           message.failed
-            ? "border-lol-loss/40 bg-lol-card text-lol-loss"
-            : "border-lol-border bg-lol-card text-lol-text-bright"
+            ? "border-lol-loss/40 bg-lol-panel text-lol-loss"
+            : "border-lol-border bg-lol-panel text-lol-text-bright"
         }`}
       >
         {message.text}
@@ -134,7 +134,7 @@ export function ExportImageButton({
       onClick={() => exporting.run(card, action)}
       disabled={busy}
       title={labels.title(SUBJECTS[card.kind].noun)}
-      className="flex items-center gap-1.5 rounded-lg border border-lol-border bg-lol-card px-2 py-1 text-xs text-lol-text transition-colors hover:border-lol-gold/60 hover:text-lol-text-bright disabled:opacity-60"
+      className="btn small quiet"
     >
       <Icon className="h-3.5 w-3.5" />
       {busy ? labels.busy : labels.idle}

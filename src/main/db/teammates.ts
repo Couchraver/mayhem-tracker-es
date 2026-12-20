@@ -14,6 +14,7 @@ import { getChampionClasses } from "../dragon";
 import { db } from "./connection";
 import { applyQueueFilter } from "./filters";
 import { MATCH_ROW_SQL } from "./matches";
+import { getPlayerRanks } from "./ranks";
 import type { CareerFilter } from "./records";
 import { groupByGame, SCORE_ROW_COLUMNS, type ScoreRow, scoreInputsFromRows } from "./scoring";
 import { displayName, getAllPuuids } from "./summoner";
@@ -363,8 +364,41 @@ export function getTeammateGroupDetail(key: string): TeammateGroupDetail | null 
   };
 }
 
-// Every game we played alongside one teammate, from both sides: our stored
-// stats for the row plus the teammate's own line in that game.
+interface PlayerRow extends TeammateRow {
+  together: number;
+}
+
+// One player's rows in our games, on our side or the other, newest first. Rows
+// without a puuid come along for the caller to match by name.
+function playerRows(puuids: string[], key: string): PlayerRow[] {
+  const ours = puuids.map(() => "?").join(", ");
+  const where = [
+    "o.is_remake = 0",
+    "(o.puuid = ? OR o.puuid IS NULL)",
+    `(o.puuid IS NULL OR o.puuid NOT IN (${ours}))`,
+  ];
+  const params: any[] = [key, ...puuids];
+  applyQueueFilter(where, params, undefined, "o");
+  return db
+    .prepare(`
+      WITH our_teams AS (
+        SELECT DISTINCT game_id, team_id FROM match_participants WHERE puuid IN (${ours})
+      )
+      SELECT o.game_id, g.game_creation, o.participant_id, o.team_id, o.puuid, o.game_name,
+             o.tag_line, o.profile_icon, o.champion_id, o.win, o.kills, o.deaths, o.assists,
+             EXISTS (SELECT 1 FROM our_teams t
+                      WHERE t.game_id = o.game_id AND t.team_id = o.team_id) AS together
+      FROM match_participants o
+      JOIN games g ON g.game_id = o.game_id
+      WHERE ${where.join(" AND ")}
+      ORDER BY g.game_creation DESC
+    `)
+    .all(...puuids, ...params) as PlayerRow[];
+}
+
+// Every game with one player in it, from both sides: our stored stats for the
+// row plus their own line in that game. Covers friends and anyone else we keep
+// running into, so games they played against us count too.
 export function getTeammateDetail(key: string): TeammateDetail | null {
   const puuids = getAllPuuids();
   if (puuids.length === 0) return null;
@@ -372,9 +406,9 @@ export function getTeammateDetail(key: string): TeammateDetail | null {
   // Rows are newest-first, so the first hit carries the current name and icon.
   // Older games can be missing puuids; once we know who we're looking at, match
   // those on name too — the same merge the Friends list does.
-  const theirs: TeammateRow[] = [];
+  const theirs: PlayerRow[] = [];
   let name: string | null = null;
-  for (const row of teammateRows(puuids)) {
+  for (const row of playerRows(puuids, key)) {
     const rowName = teammateName(row.game_name, row.tag_line, row.participant_id);
     if (teammateKey(row.puuid, rowName) === key) {
       name ??= rowName;
@@ -410,6 +444,9 @@ export function getTeammateDetail(key: string): TeammateDetail | null {
     deaths: 0,
     assists: 0,
     champions: [] as ({ champion_id: number } & ChampionTotals)[],
+    together: { games: 0, wins: 0 },
+    against: { games: 0, wins: 0 },
+    rank: (first.puuid && getPlayerRanks([first.puuid]).get(first.puuid)) || null,
     lastPlayed: first.game_creation,
   };
 
@@ -421,6 +458,9 @@ export function getTeammateDetail(key: string): TeammateDetail | null {
 
     player.games++;
     if (friend.win) player.wins++;
+    const side = friend.together ? player.together : player.against;
+    side.games++;
+    if (row.win) side.wins++;
     player.kills += friend.kills;
     player.deaths += friend.deaths;
     player.assists += friend.assists;
@@ -436,7 +476,7 @@ export function getTeammateDetail(key: string): TeammateDetail | null {
     champ.assists += friend.assists;
 
     const [line] = teammateLines(scoreRows.get(row.game_id) ?? [], [friend]);
-    matches.push({ ...row, friend: line });
+    matches.push({ ...row, friend: line, together: friend.together === 1 });
   }
 
   if (player.games === 0) return null;

@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import type { ChampionData, LiveEvent, LivePlayer } from "../lib/types";
 import { getChampionName } from "../hooks/useChampions";
 import { formatDuration, kdaRatio, winRateColor } from "../lib/format";
@@ -6,7 +5,7 @@ import ChampionIcon from "./ChampionIcon";
 import ItemIcon from "./ItemIcon";
 import SummonerSpellIcon from "./SummonerSpellIcon";
 import Kda from "./Kda";
-import RiotId from "./RiotId";
+import PlayerName from "./PlayerName";
 import { RankBadge, TeamRank } from "./RankBadge";
 
 const GRID_COLS = "grid-cols-[44px_minmax(90px,1fr)_34px_72px_44px_minmax(176px,auto)_108px]";
@@ -125,17 +124,13 @@ function LivePlayerRow({ player, champData }: { player: LivePlayer; champData: C
             player.isSelf ? "text-lol-gold font-semibold" : "text-lol-text-bright"
           }`}
         >
-          {player.friendKey ? (
-            <Link
-              to={`/friends/${encodeURIComponent(player.friendKey)}`}
-              className="hover:text-lol-gold transition-colors"
-              title={`${player.gamesWithUs} games on your team`}
-            >
-              <RiotId id={displayName} />
-            </Link>
-          ) : (
-            <RiotId id={displayName} />
-          )}
+          <PlayerName
+            name={displayName}
+            // Nameless on the loading screen, where a profile would give away
+            // someone who plays with their name hidden
+            puuid={player.isSelf || !player.name ? null : player.puuid}
+            met={player.overallRecord?.games}
+          />
         </div>
         <div className="text-[10px] text-lol-text truncate">
           <RankBadge rank={player.rank} className="mr-1" />

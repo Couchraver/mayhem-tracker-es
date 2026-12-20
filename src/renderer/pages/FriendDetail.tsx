@@ -9,7 +9,8 @@ import type {
   TeammateDetail,
   TeammateMatch,
 } from "../lib/types";
-import BackToFriends from "../components/BackToFriends";
+import BackButton from "../components/BackButton";
+import { RankBadge } from "../components/RankBadge";
 import ChampionIcon from "../components/ChampionIcon";
 import SummonerIcon from "../components/SummonerIcon";
 import ScoreCell from "../components/ScoreCell";
@@ -52,7 +53,7 @@ export default function FriendDetail() {
   if (!data) {
     return (
       <div className="max-w-6xl space-y-4">
-        <BackToFriends />
+        <BackButton fallback="/friends" />
         <div className="bg-lol-card rounded-xl border border-lol-border/60 p-8 text-center text-lol-text">
           No games found with this player.
         </div>
@@ -61,7 +62,6 @@ export default function FriendDetail() {
   }
 
   const { player, matches } = data;
-  const losses = player.games - player.wins;
   const avg = (total: number) => formatDecimal(player.games > 0 ? total / player.games : 0);
   const ratio =
     player.deaths > 0
@@ -77,7 +77,7 @@ export default function FriendDetail() {
 
   return (
     <div className="max-w-6xl space-y-4">
-      <BackToFriends />
+      <BackButton fallback="/friends" />
 
       <div className="grid grid-cols-[1fr_22rem] gap-4 items-stretch">
         <div className="flex flex-col gap-3">
@@ -87,26 +87,19 @@ export default function FriendDetail() {
               <h1 className="text-xl font-bold text-lol-text-bright truncate">
                 <RiotId id={player.name} />
               </h1>
-              <span className="text-sm text-lol-text">
-                {player.games.toLocaleString(LOCALE)} games together · last played{" "}
-                {formatTimeAgo(player.lastPlayed)}
-              </span>
+              <div className="flex flex-wrap items-baseline gap-x-2 text-sm text-lol-text">
+                <RankBadge rank={player.rank} />
+                <span>{`${player.games.toLocaleString(LOCALE)} games in common`}</span>
+                <span>{`· last one ${formatTimeAgo(player.lastPlayed)}`}</span>
+              </div>
             </div>
           </div>
 
           {/* items-center keeps the columns at content height, so the dividers
               stop short of the card's top and bottom edges */}
           <div className="flex-1 flex items-center bg-lol-card rounded-xl border border-lol-border/60 divide-x divide-lol-border/60">
-            <div className="flex-1 px-4 py-2.5">
-              <div className="text-[11px] text-lol-text uppercase tracking-wider">Record</div>
-              <div className="text-xl font-bold text-lol-text-bright">
-                {player.wins.toLocaleString(LOCALE)}W{" "}
-                <span className="text-lol-text/60">{losses.toLocaleString(LOCALE)}L</span>
-              </div>
-              <div className="mt-1">
-                <WinRateBar wins={player.wins} total={player.games} />
-              </div>
-            </div>
+            <SideRecord label="On your team" side={player.together} />
+            <SideRecord label="Against you" side={player.against} />
             <div className="flex-1 px-4 py-2.5">
               <div className="text-[11px] text-lol-text uppercase tracking-wider">Their KDA</div>
               <div className={`text-xl font-bold ${kdaColor(ratio)}`}>
@@ -155,7 +148,7 @@ export default function FriendDetail() {
       </div>
 
       <h2 className="text-sm font-semibold text-lol-text-bright uppercase tracking-wider pt-1">
-        Games Played Together
+        Games in common
       </h2>
 
       <div className="space-y-1">
@@ -165,6 +158,30 @@ export default function FriendDetail() {
           </SharedGameRow>
         ))}
       </div>
+    </div>
+  );
+}
+
+// How we did with them on our side, or with them on the other
+function SideRecord({ label, side }: { label: string; side: { games: number; wins: number } }) {
+  return (
+    <div className="flex-1 px-4 py-2.5">
+      <div className="text-[11px] text-lol-text uppercase tracking-wider">{label}</div>
+      {side.games > 0 ? (
+        <>
+          <div className="text-xl font-bold">
+            <span className="text-lol-win">{side.wins.toLocaleString(LOCALE)}W</span>{" "}
+            <span className="text-lol-loss/80">
+              {(side.games - side.wins).toLocaleString(LOCALE)}L
+            </span>
+          </div>
+          <div className="mt-1">
+            <WinRateBar wins={side.wins} total={side.games} />
+          </div>
+        </>
+      ) : (
+        <div className="mt-1 text-sm text-lol-text">Never so far</div>
+      )}
     </div>
   );
 }
@@ -285,7 +302,13 @@ function GameBlocks({
         max={max}
       />
 
-      <span className="w-px self-stretch bg-lol-border/60 shrink-0" />
+      <span
+        className={`w-16 shrink-0 text-center text-[11px] font-semibold ${
+          match.together ? "text-ally" : "text-enemy"
+        }`}
+      >
+        {match.together ? "With" : "Against"}
+      </span>
 
       <PlayerBlock
         label={friendName}

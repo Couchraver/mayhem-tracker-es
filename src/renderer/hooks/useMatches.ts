@@ -3,7 +3,8 @@ import type { MatchFilters, MatchListItem, MultikillType } from "../lib/types";
 
 const PAGE_SIZE = 20;
 
-export function useMatches(filters: MatchFilters = {}) {
+// `firstLoad` is how many rows to open with, for a list being returned to
+export function useMatches(filters: MatchFilters = {}, firstLoad = PAGE_SIZE) {
   const { championId, patch, queue, account, season, sort, sortDir, multikills, favorites } =
     filters;
   // Arrays are recreated each render, so the joined string is what the hook
@@ -37,13 +38,17 @@ export function useMatches(filters: MatchFilters = {}) {
   // matches.length so that appending a page doesn't change `load`'s identity —
   // if it did, the effect below would re-run on every page and reset the list.
   const offsetRef = useRef(0);
+  // Used up by the first load: after that a reset goes back to one page
+  const firstLoadRef = useRef(firstLoad);
 
   // Whoever starts a load has already marked the list as loading
   const load = useCallback(
     async (reset = false) => {
       const offset = reset ? 0 : offsetRef.current;
+      const limit = Math.max(firstLoadRef.current, PAGE_SIZE);
+      firstLoadRef.current = PAGE_SIZE;
       try {
-        const result = await window.api.getMatchHistory(PAGE_SIZE, offset, {
+        const result = await window.api.getMatchHistory(limit, offset, {
           championId,
           patch,
           queue,

@@ -76,7 +76,7 @@ export default function UpdateDialog({
       onClick={downloading ? undefined : onClose}
     >
       <div
-        className="flex max-h-[85vh] w-[32rem] max-w-[90vw] flex-col rounded-lg border border-lol-border bg-lol-card p-5 shadow-xl"
+        className="flex max-h-[85vh] w-[32rem] max-w-[90vw] flex-col rounded-lg border border-lol-border bg-lol-panel p-5 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="text-[15px] font-bold text-lol-text-bright">Update Available</h2>
@@ -175,7 +175,7 @@ export default function UpdateDialog({
             <button
               onClick={handleUpdate}
               disabled={downloading || !update.assetUrl}
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-lol-gold/25 bg-lol-gold/10 text-lol-gold hover:bg-lol-gold/20 disabled:opacity-50 transition-colors"
+              className="btn small"
             >
               <RefreshIcon className={`w-3 h-3 ${downloading ? "animate-spin" : ""}`} />
               {downloading ? "Updating..." : "Update & Restart"}

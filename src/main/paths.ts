@@ -27,6 +27,12 @@ export function getBackupDir() {
   return ensureDir(path.join(getRootDir(), "backups"));
 }
 
+// Themes people have added, beside the data rather than in it: they are no part
+// of the match history, and a restore has no business touching them
+export function getThemesDir() {
+  return ensureDir(path.join(getRootDir(), "temas"));
+}
+
 export function getLogDir() {
   return ensureDir(path.join(getRootDir(), "logs"));
 }

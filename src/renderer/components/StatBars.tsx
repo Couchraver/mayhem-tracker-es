@@ -13,9 +13,9 @@ interface StatBarsProps {
 export default function StatBars({ damage, taken, heal, max, className = "" }: StatBarsProps) {
   return (
     <div className={`shrink-0 space-y-0.5 ${className}`}>
-      <StatBar value={damage} max={max.dmg} color="var(--color-red-400)" label="DMG" />
-      <StatBar value={taken} max={max.taken} color="var(--color-sky-400)" label="TKN" />
-      <StatBar value={heal} max={max.heal} color="var(--color-emerald-400)" label="HEL" />
+      <StatBar value={damage} max={max.dmg} color="var(--stat-damage)" label="DMG" />
+      <StatBar value={taken} max={max.taken} color="var(--stat-taken)" label="TKN" />
+      <StatBar value={heal} max={max.heal} color="var(--stat-heal)" label="HEL" />
     </div>
   );
 }

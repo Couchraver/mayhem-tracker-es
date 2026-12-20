@@ -9,7 +9,9 @@ import * as updater from "./updater";
 import * as backup from "./backup";
 import { copyCardImage, exportCardImage } from "./export-image";
 import { importBackupFile } from "./import";
-import { getBackupDir, getLogDir } from "./paths";
+import { refreshRank } from "./ranks";
+import { getBackupDir, getLogDir, getThemesDir } from "./paths";
+import { exportTheme, importTheme, listThemes } from "./themes";
 import { openExternalUrl } from "./security";
 import { applyAutoStart, isAutoStartSupported } from "./autostart";
 import { handle, sendToRenderer } from "./ipc";
@@ -154,6 +156,9 @@ export function registerIpcHandlers() {
   handle("getTeammateDetail", async (_event, key) => {
     // Teammate scores are computed on the fly and need champion classes
     await dragon.waitForChampionData();
+    const detail = db.getTeammateDetail(key);
+    if (!detail?.player.puuid) return detail;
+    await refreshRank(detail.player.puuid);
     return db.getTeammateDetail(key);
   });
 
@@ -371,6 +376,16 @@ export function registerIpcHandlers() {
   // one place a user needs to reach to copy a backup somewhere safer.
   handle("openBackupFolder", () => {
     void shell.openPath(getBackupDir());
+  });
+
+  handle("getThemes", () => listThemes());
+
+  handle("importTheme", (event) => importTheme(senderWindow(event)));
+
+  handle("exportTheme", (event, id) => exportTheme(senderWindow(event), id));
+
+  handle("openThemesFolder", () => {
+    void shell.openPath(getThemesDir());
   });
 
   // The same for the log, which is what a bug report needs attached

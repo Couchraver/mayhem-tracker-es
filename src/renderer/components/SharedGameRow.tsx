@@ -21,7 +21,6 @@ export default function SharedGameRow({
   const expanded = expandedId === match.game_id;
   const isWin = !!match.win;
   const accent = isWin ? "bg-lol-win" : "bg-lol-loss";
-  const tint = isWin ? "from-lol-win/12 to-lol-win/[0.04]" : "from-lol-loss/12 to-lol-loss/[0.04]";
 
   return (
     <div>
@@ -31,8 +30,7 @@ export default function SharedGameRow({
           expanded ? "rounded-t-lg" : "rounded-lg"
         }`}
       >
-        <span className={`absolute left-0 inset-y-0 w-[3px] ${accent}`} />
-        <span className={`absolute inset-0 pointer-events-none bg-gradient-to-r ${tint}`} />
+        <span className={`absolute left-0 inset-y-0 w-1 ${accent}`} />
         <div
           className={`text-xs font-bold shrink-0 w-8 ${isWin ? "text-lol-win" : "text-lol-loss"}`}
         >

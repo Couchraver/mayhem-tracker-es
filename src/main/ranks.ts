@@ -165,6 +165,14 @@ export function requestLiveRanks(puuids: string[]): void {
   })();
 }
 
+// One player's rank, for a page about them. Waits for the answer when the one
+// on file is missing or over a day old and there is a client to ask.
+export async function refreshRank(puuid: string): Promise<void> {
+  if (stopped || (getStatus() !== "connected" && getStatus() !== "ingame")) return;
+  if (db.ranksCheckedBefore([puuid], Date.now() - LIVE_FRESH_MS).length === 0) return;
+  await fetchRank(puuid);
+}
+
 export function startRankTracking(window: BrowserWindow) {
   win = window;
   stopped = false;

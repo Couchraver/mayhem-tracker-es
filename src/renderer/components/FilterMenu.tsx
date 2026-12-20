@@ -59,7 +59,7 @@ export default function FilterMenu({
       </button>
 
       <div
-        className={`${open ? "" : "hidden"} absolute right-0 top-full z-30 mt-1.5 w-72 space-y-3 rounded-lg border border-lol-border bg-lol-card p-3 shadow-lg shadow-black/40`}
+        className={`${open ? "" : "hidden"} absolute right-0 top-full z-30 mt-1.5 w-72 space-y-3 rounded-lg border border-lol-border bg-lol-panel p-3 shadow-lg shadow-black/40`}
       >
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-lol-text-bright">Filters</span>

@@ -1,4 +1,5 @@
 import { useState, useEffect, type Dispatch, type SetStateAction } from "react";
+import { useNavigationType } from "react-router-dom";
 import { readViewState, writeViewState } from "../lib/viewState";
 
 // A drop-in for useState that restores the last value and stores every new one,
@@ -14,7 +15,10 @@ export function useViewState<T>(
   initial: T,
   restore = true,
 ): [T, Dispatch<SetStateAction<T>>] {
-  const [value, setValue] = useState<T>(() => (restore ? readViewState(key, initial) : initial));
+  const returning = useNavigationType() === "POP";
+  const [value, setValue] = useState<T>(() =>
+    restore ? readViewState(key, initial, returning) : initial,
+  );
 
   useEffect(() => {
     writeViewState(key, value);

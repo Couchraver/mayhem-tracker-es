@@ -10,11 +10,12 @@ export default function WinRateBar({ wins, total }: WinRateBarProps) {
 
   return (
     <div className="flex items-center gap-2">
-      <div className="flex-1 h-2 bg-lol-loss/30 rounded-full overflow-hidden min-w-16">
+      <div className="stat-track thin pair min-w-16 flex-1">
         <div
-          className="h-full bg-lol-win rounded-full transition-all"
-          style={{ width: `${rate}%` }}
+          className="stat-fill"
+          style={{ width: `${rate}%`, ["--bar" as string]: "var(--color-lol-win)" }}
         />
+        <div className="stat-fill soft" style={{ ["--bar" as string]: "var(--color-lol-loss)" }} />
       </div>
       <span
         className={`text-xs font-medium min-w-10 text-right tabular-nums ${winRateColor(wins, total)}`}

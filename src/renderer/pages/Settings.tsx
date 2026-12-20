@@ -4,7 +4,7 @@ import { queueLabel } from "../components/QueueSelect";
 import { LOCALE, formatDecimal } from "../lib/format";
 import { setRemembering } from "../lib/viewState";
 import ThemePicker from "../components/ThemePicker";
-import { useGoBack } from "../hooks/useGoBack";
+import BackButton from "../components/BackButton";
 import { APP_NAME } from "../../shared/app";
 import { FOLLOW_GAMES_SETTING } from "../../shared/follow";
 import type { BackupInfo, ImportProgress } from "../lib/types";
@@ -80,7 +80,6 @@ function Switch({
 }
 
 export default function Settings() {
-  const goBack = useGoBack();
   // Shared so a backfill started automatically on first connect shows here too
   const { running: backfilling, progress } = useBackfill();
   const [autoStart, setAutoStart] = useState(false);
@@ -325,18 +324,12 @@ export default function Settings() {
   return (
     <div className="max-w-2xl space-y-6">
       <div className="flex items-center gap-3">
-        <button
-          onClick={goBack}
-          className="flex cursor-pointer items-center gap-2 rounded-md border border-lol-gold/25 bg-lol-gold/10 px-3 py-1.5 text-sm font-medium text-lol-gold transition-colors hover:bg-lol-gold/20"
-        >
-          <span aria-hidden>←</span>
-          <span>Back</span>
-        </button>
+        <BackButton />
         <h1 className="text-xl font-bold text-lol-text-bright">Settings</h1>
       </div>
 
       <div className="bg-lol-card rounded-xl border border-lol-border/60 p-5">
-        <h2 className="text-sm font-semibold text-lol-text-bright mb-4">Theme</h2>
+        <h2 className="text-sm font-semibold text-lol-text-bright mb-4">Themes</h2>
         <ThemePicker />
       </div>
 
@@ -501,11 +494,7 @@ export default function Settings() {
                 finish an import you cancelled.
               </p>
             </div>
-            <button
-              onClick={handleBackfill}
-              disabled={backfilling}
-              className="px-4 py-1.5 rounded text-sm bg-lol-gold/20 text-lol-gold hover:bg-lol-gold/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
+            <button onClick={handleBackfill} disabled={backfilling} className="btn">
               {backfilling ? "Working..." : "Backfill"}
             </button>
           </div>
@@ -520,10 +509,7 @@ export default function Settings() {
                 Save all match data to a JSON file for backup
               </p>
             </div>
-            <button
-              onClick={handleExport}
-              className="px-4 py-1.5 rounded text-sm bg-lol-gold/20 text-lol-gold hover:bg-lol-gold/30 transition-colors"
-            >
+            <button onClick={handleExport} className="btn">
               Export
             </button>
           </div>
@@ -538,11 +524,7 @@ export default function Settings() {
                 Load match data from a previously exported file
               </p>
             </div>
-            <button
-              onClick={handleImport}
-              disabled={importing}
-              className="px-4 py-1.5 rounded text-sm bg-lol-gold/20 text-lol-gold hover:bg-lol-gold/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
+            <button onClick={handleImport} disabled={importing} className="btn">
               {importing ? "Working..." : "Import"}
             </button>
           </div>
@@ -559,10 +541,7 @@ export default function Settings() {
                 are attributed to the wrong account or scores look stale.
               </p>
             </div>
-            <button
-              onClick={handleRepair}
-              className="px-4 py-1.5 rounded text-sm bg-lol-gold/20 text-lol-gold hover:bg-lol-gold/30 transition-colors"
-            >
+            <button onClick={handleRepair} className="btn">
               Repair
             </button>
           </div>
@@ -620,10 +599,7 @@ export default function Settings() {
                       >
                         Restore
                       </button>
-                      <button
-                        onClick={() => setConfirmRestore(null)}
-                        className="px-3 py-1 rounded bg-lol-border/40 text-lol-text hover:bg-lol-border/60 transition-colors"
-                      >
+                      <button onClick={() => setConfirmRestore(null)} className="btn small quiet">
                         Cancel
                       </button>
                     </div>
@@ -631,7 +607,7 @@ export default function Settings() {
                     <button
                       onClick={() => setConfirmRestore(backup.file)}
                       disabled={backupBusy || backup.games === null}
-                      className="px-3 py-1 rounded shrink-0 bg-lol-gold/20 text-lol-gold hover:bg-lol-gold/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="btn small"
                     >
                       Restore
                     </button>
@@ -642,17 +618,10 @@ export default function Settings() {
           )}
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={handleBackupNow}
-              disabled={backupBusy}
-              className="px-4 py-1.5 rounded text-sm bg-lol-gold/20 text-lol-gold hover:bg-lol-gold/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
+            <button onClick={handleBackupNow} disabled={backupBusy} className="btn">
               {backupBusy ? "Working..." : "Back up now"}
             </button>
-            <button
-              onClick={() => window.api.openBackupFolder()}
-              className="px-4 py-1.5 rounded text-sm bg-lol-border/40 text-lol-text hover:bg-lol-border/60 transition-colors"
-            >
+            <button onClick={() => window.api.openBackupFolder()} className="btn quiet">
               Open folder
             </button>
           </div>
@@ -672,10 +641,7 @@ export default function Settings() {
               report.
             </p>
           </div>
-          <button
-            onClick={() => window.api.openLogsFolder()}
-            className="px-4 py-1.5 rounded text-sm shrink-0 bg-lol-border/40 text-lol-text hover:bg-lol-border/60 transition-colors"
-          >
+          <button onClick={() => window.api.openLogsFolder()} className="btn quiet">
             Open folder
           </button>
         </div>

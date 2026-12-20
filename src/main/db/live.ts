@@ -1,8 +1,8 @@
 import { mapNameForSkin } from "../../shared/maps";
-import { MIN_SHARED_GAMES, type PlayerRecord } from "../../shared/api";
+import type { PlayerRecord } from "../../shared/api";
 import { db } from "./connection";
 import { applyQueueFilter } from "./filters";
-import { getAllPuuids, displayName } from "./summoner";
+import { getAllPuuids } from "./summoner";
 
 // Which ARAM map a game was rolled onto, learned from the running game and
 // remembered so the recap can still name it once the match is over.
@@ -58,7 +58,6 @@ export interface PlayerHistory {
   // Games on our own team, this one included
   withUs: number;
   // Set once there are enough shared games for the Friends page to hold them
-  friendKey: string | null;
 }
 
 // Lowercased so a riot id that comes back in different casing from two sources
@@ -170,7 +169,6 @@ export function getPlayerHistories(players: PlayerRef[]): Record<string, PlayerH
       champion: null,
       overall: null,
       withUs: 0,
-      friendKey: null,
     });
 
     const overall = (history.overall ??= emptyRecord());
@@ -229,16 +227,8 @@ export function getPlayerHistories(players: PlayerRef[]): Record<string, PlayerH
           champion: null,
           overall: null,
           withUs: 0,
-          friendKey: null,
         });
         history.withUs += row.games;
-        // Built from the stored row rather than from the lobby, so it matches
-        // the key the Friends page routes on even when the client spells the
-        // riot id differently from the game that was recorded.
-        if (history.withUs >= MIN_SHARED_GAMES) {
-          history.friendKey =
-            row.puuid || displayName(row.game_name, row.tag_line) || history.friendKey;
-        }
       }
     }
   }

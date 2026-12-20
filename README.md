@@ -12,7 +12,8 @@ Hasta la versión 1.17 se llamaba Mayhem Tracker (español). Está basado en [Ma
 - **Rango de cada jugador** desde la pantalla de carga, promedio de cada equipo y porcentaje de victorias según el nivel de los rivales. Es el rango actual de la Grieta, como guía aproximada: ARAM no tiene uno público
 - Estadísticas de campeones, aumentos y amigos, con porcentaje de victorias
 - **Comparación de los 10 jugadores** al terminar: daño, curación, daño recibido, mitigado y control. La app pasa sola a En vivo cuando carga una partida y se pone al frente con los resultados (se puede apagar)
-- Cinco temas de colores, en Configuración
+- **Perfil de los jugadores que te cruzas seguido** (3 partidas o más, contigo o en contra): clic en su nombre
+- Temas con colores, imagen de fondo y formas propias, que se pueden crear y compartir (ver [Temas](#temas))
 - Resúmenes de temporada y partidas exportables como imagen PNG
 - Base de datos local SQLite con copias de seguridad automáticas
 
@@ -50,6 +51,46 @@ Las partidas se guardan en `%APPDATA%\mayhem-tracker\data` (la carpeta conserva 
 
 - **Cada parche de LoL:** campeones, objetos, aumentos e íconos se descargan solos al abrir la app. Las descripciones de los aumentos vienen incluidas en la app, así que una Action ([`patch-update.yml`](.github/workflows/patch-update.yml)) revisa cada 6 horas si salió un parche nuevo. Si cambiaron, las regenera en español y publica una versión nueva.
 - **Versiones a mano:** `npm version patch` (o `minor`) y `git push --follow-tags`. La Action [`release.yml`](.github/workflows/release.yml) compila y publica.
+
+## Temas
+
+En Configuración hay seis temas, y se pueden agregar más con **Agregar tema**. Un tema es un archivo `.json` que solo lleva colores, formas y una imagen: no tiene código, así que usar el de otra persona es seguro.
+
+Para crear uno, elige el que más se parezca a lo que quieres, toca **Guardar una copia** y edita el archivo con el Bloc de notas. Solo son obligatorios `fondo`, `tarjeta`, `acento` y `texto`; lo demás se completa solo.
+
+```json
+{
+  "nombre": "Mi tema",
+  "autor": "Tu nombre",
+  "colores": {
+    "fondo": "#080818",
+    "tarjeta": "#0e0f26",
+    "acento": "#ffb27a",
+    "texto": "#c9c4dc"
+  },
+  "formas": {
+    "esquinas": "cortadas",
+    "botones": "flecha",
+    "relleno": "lleno",
+    "barras": "cristal",
+    "brillos": false
+  },
+  "opacidad": 0.72,
+  "imagen": { "archivo": "fondo.jpg", "oscurecer": 0.6, "desenfocar": 0 }
+}
+```
+
+| Qué                          | Opciones                                                                                                                                                 |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Otros colores                | `tarjetaActiva`, `borde`, `acentoClaro`, `detalle`, `textoFuerte`, `victoria`, `derrota`, `aliados`, `rivales`, `daño`, `recibido`, `curación`, `brillo` |
+| `esquinas`                   | `redondas`, `rectas`, `cortadas`                                                                                                                         |
+| `botones`                    | `redondos`, `rectos`, `cortados`, `pastilla`, `flecha`                                                                                                   |
+| `relleno` (de los botones)   | `suave`, `lleno`                                                                                                                                         |
+| `barras`                     | `simples`, `cristal`                                                                                                                                     |
+| `opacidad` (de las tarjetas) | de `0.35` a `1`                                                                                                                                          |
+| `imagen`                     | PNG, JPG o WebP de hasta 8 MB, en la misma carpeta que el archivo. `oscurecer` va de `0` a `1` y `desenfocar` de `0` a `30`                              |
+
+Al agregarlo, la imagen queda guardada dentro del archivo. Con **Abrir carpeta** lo encuentras para compartirlo.
 
 ## Traducción
 

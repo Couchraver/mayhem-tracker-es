@@ -137,79 +137,45 @@ function resolveSpellId(spell: any): number | null {
 // keeps a player's record findable across a riot id change.
 interface LcuRosterEntry {
   puuid: string | null;
+  teamId: number;
   championId: number;
+  // Blank as things stand, and used if it ever isn't
+  name: string;
   spell1Id: number | null;
   spell2Id: number | null;
 }
 
-function rosterNameKeys(player: any): string[] {
-  const keys: string[] = [];
-  const push = (value: unknown) => {
-    const text = String(value ?? "")
-      .trim()
-      .toLowerCase();
-    if (text) keys.push(text);
-  };
-  push(player?.riotId);
-  const name = player?.gameName ?? player?.riotIdGameName;
-  if (name) {
-    const tag = player?.tagLine ?? player?.riotIdTagLine;
-    push(tag ? `${name}#${tag}` : name);
-    push(name);
-  }
-  push(player?.summonerName);
-  push(player?.summonerInternalName);
-  return keys;
-}
+// The client's session and the game's own API share no id, and the session
+// leaves every name blank. What both do say is who is on which champion, and a
+// champion is only ever once on a team, so that is what they are matched on.
+const rosterKey = (teamId: number, championId: number) => `${teamId}:${championId}`;
 
-// Every identifier the LCU offers for a player, pointed at what it knows about
-// them, so the in-game API's riot id finds them under whichever spelling the
-// client happens to publish. The two sources share no id field, so the join is
-// by name and has to tolerate either side dropping half of one.
 function buildLcuRoster(session: any): Map<string, LcuRosterEntry> {
+  const gameData = session?.gameData ?? {};
+  // The spells are in a list of their own, under the same puuids
+  const selections = new Map<string, any>(
+    (gameData.playerChampionSelections ?? []).map((s: any) => [s?.puuid, s]),
+  );
+
   const roster = new Map<string, LcuRosterEntry>();
-  const add = (player: any, championId: number) => {
-    const entry: LcuRosterEntry = {
-      puuid: typeof player?.puuid === "string" && player.puuid ? player.puuid : null,
-      championId,
-      spell1Id: Number(player?.spell1Id) || null,
-      spell2Id: Number(player?.spell2Id) || null,
-    };
-    for (const key of rosterNameKeys(player)) {
-      // The team rows and the champion-select rows describe the same players
-      // from different angles, so merge rather than letting whichever came
-      // last overwrite a field with nothing.
-      const existing = roster.get(key);
-      roster.set(
-        key,
-        existing
-          ? {
-              puuid: existing.puuid ?? entry.puuid,
-              championId: existing.championId || entry.championId,
-              spell1Id: existing.spell1Id ?? entry.spell1Id,
-              spell2Id: existing.spell2Id ?? entry.spell2Id,
-            }
-          : entry,
-      );
+  const addTeam = (players: any, teamId: number) => {
+    for (const player of Array.isArray(players) ? players : []) {
+      const puuid = typeof player?.puuid === "string" && player.puuid ? player.puuid : null;
+      const selection = selections.get(player?.puuid);
+      const championId = Number(player?.championId) || Number(selection?.championId) || 0;
+      roster.set(championId ? rosterKey(teamId, championId) : `${teamId}:?${roster.size}`, {
+        puuid,
+        teamId,
+        championId,
+        name: String(player?.gameName || player?.summonerName || "").trim(),
+        spell1Id: Number(player?.spell1Id ?? selection?.spell1Id) || null,
+        spell2Id: Number(player?.spell2Id ?? selection?.spell2Id) || null,
+      });
     }
   };
-
-  const gameData = session?.gameData ?? {};
-  for (const player of [...(gameData.teamOne ?? []), ...(gameData.teamTwo ?? [])]) {
-    add(player, Number(player?.championId) || 0);
-  }
-  for (const selection of gameData.playerChampionSelections ?? []) {
-    add(selection, Number(selection?.championId) || 0);
-  }
+  addTeam(gameData.teamOne, 100);
+  addTeam(gameData.teamTwo, 200);
   return roster;
-}
-
-function lookupRoster(roster: Map<string, LcuRosterEntry>, player: any): LcuRosterEntry | null {
-  for (const key of rosterNameKeys(player)) {
-    const entry = roster.get(key);
-    if (entry) return entry;
-  }
-  return null;
 }
 
 // --- Events ---------------------------------------------------------------
@@ -248,7 +214,7 @@ function describeEvent(event: any, byName: Map<string, LivePlayer>): LiveEvent |
         id,
         time,
         tone: "special",
-        text: `First blood: ${eventActor(event.Recorder, byName)}`,
+        text: `First blood: ${eventActor(event.Recipient, byName)}`,
       };
     case "ChampionKill": {
       const killer = eventActor(event.KillerName, byName);
@@ -353,7 +319,6 @@ function attachHistories(snapshot: LiveGameSnapshot): void {
     player.championRecord = history.champion;
     player.overallRecord = history.overall;
     player.gamesWithUs = history.withUs;
-    player.friendKey = history.friendKey;
   }
 }
 
@@ -368,42 +333,34 @@ function attachRanks(players: LivePlayer[]): void {
 
 // The loading screen's ten players. The game isn't answering yet, so this is
 // the client's own roster: who is on each team and on which champion, with
-// nothing played so far. A player the client gives no id for is drawn by
-// champion alone.
-function loadingPlayers(gameData: any): LivePlayer[] {
+// nothing played so far. They go by champion, as the client gives no names.
+function loadingPlayers(session: any): LivePlayer[] {
   const ours = new Set(db.getAllPuuids());
-  const team = (players: any, teamId: number): LivePlayer[] =>
-    (Array.isArray(players) ? players : []).map((player: any, index: number): LivePlayer => {
-      const puuid = typeof player?.puuid === "string" && player.puuid ? player.puuid : null;
-      const name = String(player?.gameName || player?.summonerName || "").trim();
-      return {
-        key: puuid || `${teamId}:${index}`,
-        name,
-        tagLine: String(player?.tagLine || "").trim() || null,
-        puuid,
-        championId: Number(player?.championId) || 0,
-        championName: "",
-        teamId,
-        isSelf: puuid !== null && ours.has(puuid),
-        isBot: false,
-        level: 0,
-        kills: 0,
-        deaths: 0,
-        assists: 0,
-        creepScore: 0,
-        items: new Array(7).fill(0),
-        isDead: false,
-        respawnTimer: 0,
-        spell1Id: Number(player?.spell1Id) || null,
-        spell2Id: Number(player?.spell2Id) || null,
-        championRecord: null,
-        overallRecord: null,
-        gamesWithUs: 0,
-        friendKey: null,
-        rank: null,
-      };
-    });
-  return [...team(gameData?.teamOne, 100), ...team(gameData?.teamTwo, 200)];
+  return [...buildLcuRoster(session)].map(([slot, entry]): LivePlayer => ({
+    key: entry.puuid || slot,
+    name: entry.name,
+    tagLine: null,
+    puuid: entry.puuid,
+    championId: entry.championId,
+    championName: "",
+    teamId: entry.teamId,
+    isSelf: entry.puuid !== null && ours.has(entry.puuid),
+    isBot: false,
+    level: 0,
+    kills: 0,
+    deaths: 0,
+    assists: 0,
+    creepScore: 0,
+    items: new Array(7).fill(0),
+    isDead: false,
+    respawnTimer: 0,
+    spell1Id: entry.spell1Id,
+    spell2Id: entry.spell2Id,
+    championRecord: null,
+    overallRecord: null,
+    gamesWithUs: 0,
+    rank: null,
+  }));
 }
 
 // Which map was rolled is only knowable while the game is running, so it gets
@@ -435,7 +392,7 @@ async function buildSnapshot(): Promise<LiveGameSnapshot> {
     // there is a game, the game itself is not answering yet.
     snapshot.starting = session?.phase === "InProgress" || session?.phase === "GameStart";
     if (snapshot.starting) {
-      snapshot.players = loadingPlayers(gameData);
+      snapshot.players = loadingPlayers(session);
       attachHistories(snapshot);
       attachRanks(snapshot.players);
     }
@@ -454,9 +411,14 @@ async function buildSnapshot(): Promise<LiveGameSnapshot> {
   ).toLowerCase();
 
   snapshot.players = allPlayers.map((player: any): LivePlayer => {
-    const entry = lookupRoster(roster, player);
+    const teamId = player.team === "CHAOS" ? 200 : 100;
+    const championId = resolveChampionId(player.rawChampionName, player.championName);
+    const entry = roster.get(rosterKey(teamId, championId));
     const name = String(player.riotIdGameName || player.summonerName || "").trim();
     const tagLine = String(player.riotIdTagLine || "").trim() || null;
+    // Someone playing with their name hidden has no tag here. The client would
+    // still say who they are, which is exactly what they asked not to show.
+    const puuid = tagLine ? (entry?.puuid ?? null) : null;
     const riotId = String(player.riotId || "").trim();
     const items: number[] = new Array(7).fill(0);
     for (const item of player.items ?? []) {
@@ -465,14 +427,13 @@ async function buildSnapshot(): Promise<LiveGameSnapshot> {
     }
 
     return {
-      key: entry?.puuid || riotId || name,
+      key: puuid || riotId || rosterKey(teamId, championId),
       name: name || riotId || "Unknown",
       tagLine,
-      puuid: entry?.puuid ?? null,
-      championId:
-        entry?.championId || resolveChampionId(player.rawChampionName, player.championName),
+      puuid,
+      championId,
       championName: String(player.championName || ""),
-      teamId: player.team === "CHAOS" ? 200 : 100,
+      teamId,
       isSelf:
         activeName !== "" &&
         (riotId.toLowerCase() === activeName || name.toLowerCase() === activeName),
@@ -490,7 +451,6 @@ async function buildSnapshot(): Promise<LiveGameSnapshot> {
       championRecord: null,
       overallRecord: null,
       gamesWithUs: 0,
-      friendKey: null,
       rank: null,
     };
   });

@@ -37,7 +37,9 @@ for (const [key, value] of Object.entries(dictionary as Record<string, string>))
   const hole = !/[A-Za-z]{2,}/.test(literal)
     ? "([\\d.,\\s\\u00a0\\u202fº%]+)"
     : words.length === 1
-      ? "(\\S+)"
+      ? // O un nombre entero entre los aislantes que le pone live.ts, que sí
+        // puede llevar espacios ("Miss Fortune")
+        "(\\S+|\\u2068[^\\u2069]*\\u2069)"
       : "([\\s\\S]*?)";
   const order: number[] = [];
   const source = key

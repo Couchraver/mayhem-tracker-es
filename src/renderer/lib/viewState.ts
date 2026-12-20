@@ -19,7 +19,12 @@ export function setRemembering(enabled: boolean): void {
   if (!enabled) clearViewState();
 }
 
-export function readViewState<T>(key: string, fallback: T): T {
+// What each control was last set to since the app opened, remembered or not.
+// Only read when going back to a page, which should look the way it was left.
+const session = new Map<string, unknown>();
+
+export function readViewState<T>(key: string, fallback: T, returning = false): T {
+  if (returning && session.has(key)) return session.get(key) as T;
   if (!remembering) return fallback;
   const raw = localStorage.getItem(PREFIX + key);
   if (raw === null) return fallback;
@@ -33,6 +38,7 @@ export function readViewState<T>(key: string, fallback: T): T {
 }
 
 export function writeViewState(key: string, value: unknown): void {
+  session.set(key, value);
   if (!remembering) return;
   localStorage.setItem(PREFIX + key, JSON.stringify(value ?? null));
 }

@@ -5,7 +5,7 @@ import { getChampionName } from "../hooks/useChampions";
 import { LOCALE, formatCompact } from "../lib/format";
 import { ordinal } from "../../shared/text";
 import ChampionIcon from "./ChampionIcon";
-import RiotId from "./RiotId";
+import PlayerName from "./PlayerName";
 
 interface CompareStat {
   key: string;
@@ -80,11 +80,7 @@ export default function StatCompare({
             key={s.key}
             onClick={() => setSelected(s.key)}
             title={s.hint}
-            className={`cursor-pointer rounded-md px-3 py-1 text-[13px] font-medium transition-colors ${
-              s === stat
-                ? "bg-lol-gold/15 text-lol-gold"
-                : "text-lol-text hover:bg-white/5 hover:text-lol-text-bright"
-            }`}
+            className={`tab ${s === stat ? "on" : ""}`}
           >
             {s.label}
           </button>
@@ -107,7 +103,7 @@ export default function StatCompare({
           <span className="truncate">
             {getChampionName(champData, player.championId)}
             <span className="ml-2 text-[11px] font-normal text-lol-text">
-              <RiotId id={player.summonerName} />
+              <PlayerName name={player.summonerName} puuid={player.puuid} met={player.met} />
             </span>
           </span>
           <div className="stat-track h-[18px]">

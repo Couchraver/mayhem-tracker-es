@@ -46,7 +46,7 @@ function MatchModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-5xl max-h-full overflow-y-auto rounded-xl border border-lol-border bg-lol-card p-4 shadow-xl"
+        className="w-full max-w-5xl max-h-full overflow-y-auto rounded-xl border border-lol-border bg-lol-panel p-4 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 mb-3">

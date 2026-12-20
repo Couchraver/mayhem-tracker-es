@@ -15,7 +15,7 @@ import { loadChampionData, loadAugmentData, waitForChampionData } from "./dragon
 import { applySecurityPolicy } from "./security";
 import { startResultsTracking, stopResultsTracking } from "./results";
 import { APP_NAME } from "../shared/app";
-import { findTheme, THEME_SETTING } from "../shared/themes";
+import { activeTheme } from "./themes";
 import { APP_USER_MODEL_ID, ensureStartMenuShortcut } from "./shortcut";
 import { syncAutoStart, HIDDEN_FLAG } from "./autostart";
 
@@ -63,7 +63,7 @@ function createWindow(): BrowserWindow {
     icon: iconPath,
     show: !launchedHidden,
     frame: false,
-    backgroundColor: findTheme(getSetting(THEME_SETTING)).dark,
+    backgroundColor: activeTheme().colors.background,
     webPreferences: {
       preload: path.join(__dirname, "../preload/index.js"),
       additionalArguments: localeArguments(),

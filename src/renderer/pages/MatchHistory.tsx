@@ -1,5 +1,5 @@
-import { useState, useCallback, useEffect, useMemo, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { useState, useCallback, useEffect, useMemo, useRef, useLayoutEffect } from "react";
+import { useLocation, useNavigationType } from "react-router-dom";
 import { useMatches } from "../hooks/useMatches";
 import { useChampionData, getChampionName } from "../hooks/useChampions";
 import { useIpc } from "../hooks/useIpc";
@@ -217,6 +217,9 @@ function weekLabel(week: number): string {
   return `Week of ${start}`;
 }
 
+// How the page was last left, for coming back to it
+let leftAt: { expandedId: number | null; rows: number; scroll: number } | null = null;
+
 export default function MatchHistory() {
   // Arriving from another page's link opens the list on that link's filters
   // alone, so it shows exactly the games the link promised. The sort is left
@@ -281,17 +284,22 @@ export default function MatchHistory() {
     setMultikillFilter,
     setFavoritesOnly,
   ]);
-  const { matches, loading, hasMore, loadMore, reload } = useMatches({
-    championId: championFilter,
-    patch: patchFilter,
-    queue: queueFilter,
-    account: accountFilter,
-    season: seasonFilter,
-    sort,
-    sortDir,
-    multikills: multikillFilter,
-    favorites: favoritesOnly,
-  });
+  const navigationType = useNavigationType();
+  const [returnTo] = useState(() => (navigationType === "POP" ? leftAt : null));
+  const { matches, loading, hasMore, loadMore, reload } = useMatches(
+    {
+      championId: championFilter,
+      patch: patchFilter,
+      queue: queueFilter,
+      account: accountFilter,
+      season: seasonFilter,
+      sort,
+      sortDir,
+      multikills: multikillFilter,
+      favorites: favoritesOnly,
+    },
+    returnTo?.rows,
+  );
 
   const toggleMultikill = useCallback(
     (kind: MultikillType) => {
@@ -348,14 +356,43 @@ export default function MatchHistory() {
   // longer supports, and an empty stand-in would read as data supporting none.
   const [loadedOptions, setLoadedOptions] = useState<MatchFilterOptions | null>(null);
   const filterOptions = loadedOptions ?? EMPTY_FILTER_OPTIONS;
-  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [expandedId, setExpandedId] = useState<number | null>(returnTo?.expandedId ?? null);
   const [contextMenu, setContextMenu] = useState<{
     x: number;
     y: number;
     match: MatchListItem;
   } | null>(null);
   const [detail, setDetail] = useState<MatchDetail | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(returnTo?.expandedId != null);
+
+  // Back from a player's profile, the game it was opened from is open again
+  useEffect(() => {
+    const id = returnTo?.expandedId;
+    if (id == null) return;
+    void window.api.getMatchDetail(id).then((d) => {
+      setDetail(d);
+      setDetailLoading(false);
+    });
+  }, [returnTo]);
+
+  // And the list is where it was, once everything above that point is drawn
+  const restored = useRef(false);
+  useLayoutEffect(() => {
+    if (!returnTo || restored.current || matches.length === 0 || detailLoading) return;
+    restored.current = true;
+    document.querySelector("main")?.scrollTo({ top: returnTo.scroll });
+  }, [returnTo, matches, detailLoading]);
+
+  const leaving = useRef({ expandedId, rows: 0 });
+  useEffect(() => {
+    leaving.current = { expandedId, rows: matches.length };
+  }, [expandedId, matches]);
+  useLayoutEffect(
+    () => () => {
+      leftAt = { ...leaving.current, scroll: document.querySelector("main")?.scrollTop ?? 0 };
+    },
+    [],
+  );
   // One instance for the page: both of the right-click menu's image items
   // report through the same message
   const exporting = useImageExport();
@@ -981,13 +1018,16 @@ function ProfileCard({
 }
 
 // Muted separators keep the three averages on one line in a narrow card
-// 0-10 track for the average score, warming up as the score climbs
+// 0-10 track for the average score
 function ScoreMeter({ score }: { score: number | null }) {
   return (
-    <div className="h-1.5 rounded-full bg-lol-border/60 overflow-hidden">
+    <div className="stat-track thin">
       <div
-        className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-sky-400 to-lol-gold transition-all"
-        style={{ width: `${Math.min(100, Math.max(0, (score ?? 0) * 10))}%` }}
+        className="stat-fill"
+        style={{
+          width: `${Math.min(100, Math.max(0, (score ?? 0) * 10))}%`,
+          ["--bar" as string]: "var(--color-lol-gold)",
+        }}
       />
     </div>
   );
@@ -1071,7 +1111,7 @@ function ContextMenu({
     <div
       ref={ref}
       style={{ left: x, top: y }}
-      className="fixed z-50 min-w-44 py-1 bg-lol-card border border-lol-border rounded-md shadow-lg shadow-black/40"
+      className="fixed z-50 min-w-44 py-1 bg-lol-panel border border-lol-border rounded-md shadow-lg shadow-black/40"
     >
       {children}
     </div>
@@ -1169,11 +1209,6 @@ function GameRow({
       : isWin
         ? "bg-lol-win"
         : "bg-lol-loss";
-  const tint = isRemake
-    ? "from-white/[0.03] to-white/[0.01]"
-    : isWin
-      ? "from-lol-win/12 to-lol-win/[0.04]"
-      : "from-lol-loss/12 to-lol-loss/[0.04]";
 
   return (
     <div>
@@ -1184,8 +1219,9 @@ function GameRow({
           expanded ? "rounded-t-lg" : "rounded-lg"
         }`}
       >
-        <span className={`absolute left-0 inset-y-0 w-[3px] ${accent}`} />
-        <span className={`absolute inset-0 pointer-events-none bg-gradient-to-r ${tint}`} />
+        {/* The result shows here and in the word beside it. The row itself stays
+            neutral, so the stats in it keep colours of their own to be read by. */}
+        <span className={`absolute left-0 inset-y-0 w-1 ${accent}`} />
         <div
           className={`text-xs font-bold shrink-0 ${isRemake ? "text-gray-500 w-8" : isWin ? "text-lol-win w-8" : "text-lol-loss w-8"}`}
         >

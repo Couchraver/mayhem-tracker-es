@@ -8,6 +8,7 @@
 import type { CardSpec } from "./card";
 import type { ChallengeLevel } from "./challenges";
 import type { PlayerRank, RankTier } from "./rank";
+import type { Theme } from "./themes";
 
 export type { CardSpec, ChallengeLevel, PlayerRank };
 
@@ -200,6 +201,9 @@ export interface MatchParticipantRecord {
   // Read from the stored payload, so null for a game that came without it
   mitigated?: number | null;
   ccTime?: number | null;
+  // Games we have with this player in them, whichever side they were on. Left out
+  // for our own accounts.
+  met?: number;
 }
 
 export interface MatchDetail {
@@ -263,6 +267,12 @@ export interface AugmentStatsDetailedResult {
 export interface TimeSpent {
   playing: number;
   between: number;
+}
+
+// The themes read from files, and why any other file there was left out
+export interface ThemeList {
+  themes: Theme[];
+  problems: { file: string; reason: string }[];
 }
 
 export interface DashboardData {
@@ -337,6 +347,10 @@ export interface SummonerSpellData {
 // get a link from the live game.
 export const MIN_SHARED_GAMES = 2;
 
+// Games with or against someone before their name opens a profile. Any lower and
+// it would be hundreds of strangers met twice by chance.
+export const MIN_PROFILE_GAMES = 3;
+
 export interface TeammateStats {
   // Stable id for routing — the teammate's puuid, or their name when unknown
   key: string;
@@ -393,6 +407,8 @@ export interface TeammateLine {
 // under `friend`.
 export interface TeammateMatch extends MatchListItem {
   friend: TeammateLine;
+  // False for a game they played against us
+  together: boolean;
 }
 
 // A group's game: our stats on the row itself, and a line for each member in
@@ -419,6 +435,10 @@ export interface TeammateChampionStats {
 // breaks every champion down.
 export interface TeammateProfile extends Omit<TeammateStats, "champions"> {
   champions: TeammateChampionStats[];
+  // The rest of the line covers both, with their wins. These are ours.
+  together: { games: number; wins: number };
+  against: { games: number; wins: number };
+  rank: PlayerRank | null;
 }
 
 export interface TeammateDetail {
@@ -552,6 +572,9 @@ export interface ParsedParticipant {
   // Read from the stored payload, so null for a game that came without it
   mitigated?: number | null;
   ccTime?: number | null;
+  // Games we have with this player in them, whichever side they were on. Left out
+  // for our own accounts.
+  met?: number;
   championId: number;
   teamId: number;
   puuid: string | null;
@@ -693,7 +716,6 @@ export interface LivePlayer {
   // Games played on our own team, and the Friends route key for them once
   // there are enough of those to have earned a profile
   gamesWithUs: number;
-  friendKey: string | null;
   rank: PlayerRank | null;
 }
 
@@ -1160,6 +1182,11 @@ export interface ElectronAPI {
   getRecoveryReport: () => Promise<RecoveryReport | null>;
   openBackupFolder: () => Promise<void>;
   openLogsFolder: () => Promise<void>;
+  getThemes: () => Promise<ThemeList>;
+  // No error alongside success: false means the dialog was dismissed
+  importTheme: () => Promise<{ success: boolean; id?: string; error?: string }>;
+  exportTheme: (id: string) => Promise<{ success: boolean; path?: string; error?: string }>;
+  openThemesFolder: () => Promise<void>;
   getVersion: () => Promise<string>;
   checkForUpdate: () => Promise<UpdateInfo>;
   downloadUpdate: (assetUrl: string) => Promise<{ success: boolean; error?: string }>;
@@ -1240,6 +1267,10 @@ export const INVOKE_CHANNELS = {
   getRecoveryReport: "backup:recovery-report",
   openBackupFolder: "backup:open-folder",
   openLogsFolder: "app:open-logs-folder",
+  getThemes: "themes:list",
+  importTheme: "themes:import",
+  exportTheme: "themes:export",
+  openThemesFolder: "themes:open-folder",
   getVersion: "app:version",
   checkForUpdate: "app:check-update",
   downloadUpdate: "app:download-update",

@@ -25,7 +25,7 @@ import { ScoreBadge } from "./ScoreCell";
 import GradeBadge from "./GradeBadge";
 import { RankBadge, TeamRank } from "./RankBadge";
 import Kda from "./Kda";
-import RiotId from "./RiotId";
+import PlayerName from "./PlayerName";
 
 const GRID_COLS = "grid-cols-[52px_minmax(80px,1fr)_52px_76px_110px_110px_56px_56px_176px_100px]";
 // An eleventh column is only affordable where the rows are laid out wider than
@@ -281,7 +281,7 @@ function PlayerRow({
         <div
           className={`text-xs truncate ${p.isSelf ? "text-lol-gold font-semibold" : "text-lol-text-bright"}`}
         >
-          <RiotId id={p.summonerName} />
+          <PlayerName name={p.summonerName} puuid={p.puuid} met={p.met} />
         </div>
         <div className="text-[10px] text-lol-text truncate">
           <RankBadge rank={p.rank} className="mr-1" />
@@ -305,11 +305,11 @@ function PlayerRow({
       <ScoreboardBar
         value={p.totalDamageDealtToChampions}
         max={maxStats.dmg}
-        color="var(--color-red-400)"
+        color="var(--stat-damage)"
       />
 
       {/* Damage taken */}
-      <ScoreboardBar value={p.totalDamageTaken} max={maxStats.taken} color="var(--color-sky-400)" />
+      <ScoreboardBar value={p.totalDamageTaken} max={maxStats.taken} color="var(--stat-taken)" />
 
       {/* Gold */}
       <div className="text-right text-[11px] text-coin tabular-nums">
