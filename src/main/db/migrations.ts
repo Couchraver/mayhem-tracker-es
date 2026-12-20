@@ -24,7 +24,7 @@ export function migrateHiddenQueues() {
 // versioning, so it could be missing any subset of the columns v1 adds — which
 // is why each step checks for its column rather than assuming. A database that
 // createTables just built is also version 0, and lands on the same no-op path.
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 
 function tableColumns(table: string): Set<string> {
   const rows = db.pragma(`table_info(${table})`) as { name: string }[];
@@ -39,6 +39,7 @@ export function runMigrations() {
   if (current < 2) migrateToV2();
   if (current < 3) migrateToV3();
   if (current < 4) migrateToV4();
+  if (current < 5) migrateToV5();
 
   db.pragma(`user_version = ${SCHEMA_VERSION}`);
 }
@@ -330,6 +331,22 @@ function backfillGamePuuids() {
     }
   });
   tx();
+}
+
+// Ranks were first stored as solo queue before flex, whichever was higher. The
+// rows stay, so there is something to show meanwhile, and are marked as never
+// asked for, so the background lookup goes over them again for both queues.
+function migrateToV5() {
+  const columns = tableColumns("player_ranks");
+  if (!columns.has("other_tier")) {
+    db.exec(`
+      ALTER TABLE player_ranks ADD COLUMN other_tier TEXT;
+      ALTER TABLE player_ranks ADD COLUMN other_division TEXT;
+      ALTER TABLE player_ranks ADD COLUMN other_lp INTEGER;
+      ALTER TABLE player_ranks ADD COLUMN other_queue TEXT;
+    `);
+  }
+  db.exec("UPDATE player_ranks SET checked_at = 0");
 }
 
 function backfillGameVersions() {

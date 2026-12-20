@@ -32,6 +32,7 @@ import ChampionIcon from "./ChampionIcon";
 import ItemIcon from "./ItemIcon";
 import AugmentIcon from "./AugmentIcon";
 import MatchScoreboard from "./MatchScoreboard";
+import StatCompare from "./StatCompare";
 import MultikillBadge from "./MultikillBadge";
 import Panel from "./Panel";
 import { ScoreBadge } from "./ScoreCell";
@@ -47,6 +48,7 @@ import {
   TimerIcon,
   TrendingDownIcon,
   TrendingUpIcon,
+  UsersIcon,
 } from "./icons";
 import Kda from "./Kda";
 
@@ -241,6 +243,12 @@ export default function GameRecap({
         </div>
       </div>
 
+      {/* Right under the headline: who did how much is what gets checked first,
+          and the client makes it hard to find */}
+      <Panel title="Compare players" icon={<UsersIcon className="h-3 w-3" />} accent="sky">
+        <StatCompare participants={detail.participants} champData={champData} puuids={puuids} />
+      </Panel>
+
       {recap.milestones.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {recap.milestones.map((milestone) => (
@@ -292,7 +300,10 @@ export default function GameRecap({
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Panel
           title="This session"
-          subtitle={sessionSubtitle(session.games.length, session.duration)}
+          subtitle={sessionSubtitle(
+            session.games.length,
+            session.time.playing + session.time.between,
+          )}
           icon={<TimerIcon className="h-3 w-3" />}
           accent="sky"
         >
@@ -403,9 +414,9 @@ export default function GameRecap({
   );
 }
 
-function sessionSubtitle(games: number, duration: number): string {
+function sessionSubtitle(games: number, spent: number): string {
   const played = `${games} ${games === 1 ? "game" : "games"}`;
-  return duration > 0 ? `${played} · ${formatPlaytime(duration)} played` : played;
+  return spent > 0 ? `${played} · ${formatPlaytime(spent)} of your time` : played;
 }
 
 function HeadlineStat({

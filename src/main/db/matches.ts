@@ -17,6 +17,7 @@ import type {
   GameAugment,
 } from "../../shared/api";
 import { db } from "./connection";
+import { unpackRaw } from "./payloads";
 import { getPlayerRanks } from "./ranks";
 import { SEASONS } from "../../shared/seasons";
 import { hideRemakes, applyQueueFilter, applySeasonFilter } from "./filters";
@@ -395,6 +396,27 @@ export function getMatchFilterOptions(filters?: {
   };
 }
 
+// Stats the participant rows don't carry. One game is opened at a time, so
+// reading them back out of its payload is cheaper than a column for each.
+function getPayloadStats(
+  gameId: number,
+): Map<number, { mitigated: number | null; ccTime: number | null }> {
+  const row = db.prepare("SELECT raw_gz FROM games WHERE game_id = ?").get(gameId) as
+    | { raw_gz: Buffer | null }
+    | undefined;
+  const participants = unpackRaw(row?.raw_gz ?? null)?.participants;
+  const number = (value: unknown) => (typeof value === "number" ? value : null);
+  return new Map(
+    (Array.isArray(participants) ? participants : []).map((p: any, i: number) => {
+      const s = p.stats || p;
+      return [
+        p.participantId ?? i + 1,
+        { mitigated: number(s.damageSelfMitigated), ccTime: number(s.timeCCingOthers) },
+      ];
+    }),
+  );
+}
+
 // The full ten-player scoreboard for one game, in the shape the renderer draws.
 // Columns are listed rather than starred so the IPC message stays a few
 // kilobytes instead of carrying the stored payload with it.
@@ -430,6 +452,7 @@ function getMatchParticipants(gameId: number): MatchParticipantRecord[] {
     else augments.set(row.participant_id, [row.augment_id]);
   }
 
+  const extras = getPayloadStats(gameId);
   const ranks = getPlayerRanks(rows.map((r) => r.puuid).filter(Boolean));
 
   return rows.map((r) => ({
@@ -458,6 +481,8 @@ function getMatchParticipants(gameId: number): MatchParticipantRecord[] {
     augments: augments.get(r.participant_id) ?? [],
     grade: r.grade ?? null,
     rank: ranks.get(r.puuid) ?? null,
+    mitigated: extras.get(r.participant_id)?.mitigated ?? null,
+    ccTime: extras.get(r.participant_id)?.ccTime ?? null,
   }));
 }
 

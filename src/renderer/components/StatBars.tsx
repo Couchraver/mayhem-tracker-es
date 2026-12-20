@@ -13,9 +13,9 @@ interface StatBarsProps {
 export default function StatBars({ damage, taken, heal, max, className = "" }: StatBarsProps) {
   return (
     <div className={`shrink-0 space-y-0.5 ${className}`}>
-      <StatBar value={damage} max={max.dmg} color="bg-red-400/50" label="DMG" />
-      <StatBar value={taken} max={max.taken} color="bg-sky-400/50" label="TKN" />
-      <StatBar value={heal} max={max.heal} color="bg-emerald-400/50" label="HEL" />
+      <StatBar value={damage} max={max.dmg} color="var(--color-red-400)" label="DMG" />
+      <StatBar value={taken} max={max.taken} color="var(--color-sky-400)" label="TKN" />
+      <StatBar value={heal} max={max.heal} color="var(--color-emerald-400)" label="HEL" />
     </div>
   );
 }
@@ -35,8 +35,8 @@ function StatBar({
   return (
     <div className="flex items-center gap-1.5">
       <span className="text-[10px] text-lol-text w-6 text-right shrink-0">{label}</span>
-      <div className="flex-1 h-3.5 bg-white/5 rounded-sm overflow-hidden relative">
-        <div className={`h-full rounded-sm ${color}`} style={{ width: `${pct}%` }} />
+      <div className="stat-track h-3.5 flex-1">
+        <div className="stat-fill soft" style={{ width: `${pct}%`, ["--bar" as string]: color }} />
         <span className="absolute inset-0 flex items-center justify-end pr-1 text-[10px] font-medium text-white/90 leading-none tabular-nums">
           {value > 0 ? formatCompact(value) : ""}
         </span>

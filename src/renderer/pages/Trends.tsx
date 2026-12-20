@@ -570,10 +570,13 @@ function EnemyRankBars({ data }: { data: TrendsData["enemyRanks"] }) {
             <span className="font-medium" style={{ color: RANK_COLORS[tier] }}>
               {rankName(tier, null)}
             </span>
-            <div className="relative h-4 rounded-sm bg-white/5">
+            <div className="stat-track h-4">
               <div
-                className="h-full rounded-sm"
-                style={{ width: `${rate * 100}%`, background: patchBarColor(rate * 100) }}
+                className="stat-fill"
+                style={{
+                  width: `${rate * 100}%`,
+                  ["--bar" as string]: patchBarColor(rate * 100),
+                }}
               />
               <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-lol-text/40" />
             </div>

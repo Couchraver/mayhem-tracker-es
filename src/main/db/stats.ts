@@ -9,8 +9,9 @@ import type {
   TrendsData,
 } from "../../shared/api";
 import { db } from "./connection";
-import { applyQueueFilter, applySeasonFilter } from "./filters";
+import { applyQueueFilter, applySeasonFilter, seasonWindow } from "./filters";
 import { getEnemyRankTrends } from "./ranks";
+import { getTimeSpent } from "./time-spent";
 
 // Poro-Snax (base and upgraded) is handed out for free, so it skews item stats
 const EXCLUDED_ITEM_IDS = [2052, 220013];
@@ -133,7 +134,6 @@ export function getDashboardData(filters?: {
   const totals = db
     .prepare(`
     SELECT COUNT(*) as totalGames,
-           SUM(g.game_duration) as totalDuration,
            SUM(ps.win) as wins,
            SUM(ps.kills) as totalKills,
            SUM(ps.deaths) as totalDeaths,
@@ -169,7 +169,13 @@ export function getDashboardData(filters?: {
 
   return {
     totalGames: totals.totalGames ?? 0,
-    totalDuration: totals.totalDuration ?? 0,
+    time: getTimeSpent({
+      ...seasonWindow(filters?.season),
+      championId: filters?.championId,
+      patch: filters?.patch,
+      queue: filters?.queue,
+      account: filters?.account,
+    }),
     wins: totals.wins ?? 0,
     totalKills: totals.totalKills ?? 0,
     totalDeaths: totals.totalDeaths ?? 0,

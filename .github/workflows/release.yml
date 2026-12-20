@@ -65,9 +65,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          bash .github/scripts/release-notes.sh "$TAG" dist/MayhemTracker.exe > release-notes.md
+          bash .github/scripts/release-notes.sh "$TAG" dist/Caosimetro.exe > release-notes.md
           cat release-notes.md
           gh release create "$TAG" \
-            dist/MayhemTracker.exe \
+            dist/Caosimetro.exe \
             --title "$TAG" \
             --notes-file release-notes.md

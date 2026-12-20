@@ -2,7 +2,13 @@ import type { BrowserWindow } from "electron";
 import * as db from "./db";
 import { sendToRenderer } from "./ipc";
 import { getStatus, lcuJson, onLcuStatusChange } from "./lcu";
-import { isDivision, isRankTier, type PlayerRank } from "../shared/rank";
+import {
+  compareRanks,
+  isDivision,
+  isRankTier,
+  type PlayerRank,
+  type QueueRank,
+} from "../shared/rank";
 
 // The client answers for any player, but only with where they stand today. So
 // ranks are looked up once per player and kept: on the loading screen for the
@@ -31,45 +37,50 @@ const unanswered = new Set<string>();
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// This season's solo queue, then flex, then what last season ended on
+// The higher of solo queue and flex this season, or of what last season ended
+// on for someone unranked in both
 function shapeRank(raw: any): PlayerRank | null {
   if (!raw?.queueMap) return null;
-  const queues = [
-    ["solo", raw.queueMap.RANKED_SOLO_5x5],
-    ["flex", raw.queueMap.RANKED_FLEX_SR],
-  ] as const;
+  const solo = raw.queueMap.RANKED_SOLO_5x5;
+  const flex = raw.queueMap.RANKED_FLEX_SR;
   const shape = (
     queue: "solo" | "flex",
     tier: unknown,
     division: unknown,
     lp: unknown,
-    previousSeason: boolean,
-  ): PlayerRank | null =>
+  ): QueueRank[] =>
     isRankTier(tier)
-      ? {
-          tier,
-          division: isDivision(division) && !isTopTier(tier) ? division : null,
-          lp: Number(lp) || 0,
-          queue,
-          previousSeason,
-          fetchedAt: Date.now(),
-        }
-      : null;
+      ? [
+          {
+            tier,
+            division: isDivision(division) && !isTopTier(tier) ? division : null,
+            lp: Number(lp) || 0,
+            queue,
+          },
+        ]
+      : [];
 
-  for (const [name, q] of queues) {
-    const rank = shape(name, q?.tier, q?.division, q?.leaguePoints, false);
-    if (rank) return rank;
+  let ranks = [
+    ...shape("solo", solo?.tier, solo?.division, solo?.leaguePoints),
+    ...shape("flex", flex?.tier, flex?.division, flex?.leaguePoints),
+  ];
+  const previousSeason = ranks.length === 0;
+  if (previousSeason) {
+    ranks = [
+      ...shape("solo", solo?.previousSeasonEndTier, solo?.previousSeasonEndDivision, 0),
+      ...shape("flex", flex?.previousSeasonEndTier, flex?.previousSeasonEndDivision, 0),
+    ];
   }
-  for (const [name, q] of queues) {
-    const rank = shape(name, q?.previousSeasonEndTier, q?.previousSeasonEndDivision, 0, true);
-    if (rank) return rank;
-  }
+  ranks.sort(compareRanks);
+
+  const [best, other] = ranks;
   return {
-    tier: null,
-    division: null,
-    lp: 0,
-    queue: null,
-    previousSeason: false,
+    tier: best?.tier ?? null,
+    division: best?.division ?? null,
+    lp: best?.lp ?? 0,
+    queue: best?.queue ?? null,
+    other: other ?? null,
+    previousSeason: previousSeason && best != null,
     fetchedAt: Date.now(),
   };
 }

@@ -3,6 +3,10 @@ import { useBackfill } from "../hooks/useBackfill";
 import { queueLabel } from "../components/QueueSelect";
 import { LOCALE, formatDecimal } from "../lib/format";
 import { setRemembering } from "../lib/viewState";
+import ThemePicker from "../components/ThemePicker";
+import { useGoBack } from "../hooks/useGoBack";
+import { APP_NAME } from "../../shared/app";
+import { FOLLOW_GAMES_SETTING } from "../../shared/follow";
 import type { BackupInfo, ImportProgress } from "../lib/types";
 import {
   DEFAULT_SESSION_GROUPING,
@@ -76,6 +80,7 @@ function Switch({
 }
 
 export default function Settings() {
+  const goBack = useGoBack();
   // Shared so a backfill started automatically on first connect shows here too
   const { running: backfilling, progress } = useBackfill();
   const [autoStart, setAutoStart] = useState(false);
@@ -90,6 +95,8 @@ export default function Settings() {
   const [sessionGrouping, setSessionGrouping] = useState<SessionGrouping>(DEFAULT_SESSION_GROUPING);
   const [autoBackup, setAutoBackup] = useState(true);
   const [rememberFilters, setRememberFilters] = useState(false);
+  const [followGames, setFollowGames] = useState(true);
+  const [version, setVersion] = useState("");
   const [loading, setLoading] = useState(true);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
   const [importStatus, setImportStatus] = useState<string | null>(null);
@@ -113,17 +120,21 @@ export default function Settings() {
       window.api.getSetting("auto_backup"),
       window.api.getSetting("remember_filters"),
       window.api.getSetting(SESSION_GROUPING_SETTING),
-    ]).then(([startup, startupSupported, tray, hidden, remakes, backup, remember, grouping]) => {
-      setAutoStart(startup === "true");
-      setAutoStartSupported(startupSupported);
-      setMinimizeToTray(tray !== "false");
-      setHiddenQueues(new Set(hidden ? hidden.split(",").map(Number) : []));
-      setHideRemakes(remakes === "true");
-      setAutoBackup(backup !== "false");
-      setRememberFilters(remember === "true");
-      setSessionGrouping(parseSessionGrouping(grouping));
-      setLoading(false);
-    });
+      window.api.getSetting(FOLLOW_GAMES_SETTING),
+    ]).then(
+      ([startup, startupSupported, tray, hidden, remakes, backup, remember, grouping, follow]) => {
+        setAutoStart(startup === "true");
+        setAutoStartSupported(startupSupported);
+        setMinimizeToTray(tray !== "false");
+        setHiddenQueues(new Set(hidden ? hidden.split(",").map(Number) : []));
+        setHideRemakes(remakes === "true");
+        setAutoBackup(backup !== "false");
+        setRememberFilters(remember === "true");
+        setSessionGrouping(parseSessionGrouping(grouping));
+        setFollowGames(follow !== "false");
+        setLoading(false);
+      },
+    );
   }, []);
 
   // Kept current the same way the queue dropdown is: a game from a queue that
@@ -139,6 +150,8 @@ export default function Settings() {
   }, []);
 
   useEffect(refreshBackups, [refreshBackups]);
+
+  useEffect(() => void window.api.getVersion().then(setVersion), []);
 
   // Every switch on this page flips one boolean setting and writes it back, so
   // they share one handler. `also` is for the two that have somewhere else to
@@ -311,7 +324,21 @@ export default function Settings() {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="text-xl font-bold text-lol-text-bright">Settings</h1>
+      <div className="flex items-center gap-3">
+        <button
+          onClick={goBack}
+          className="flex cursor-pointer items-center gap-2 rounded-md border border-lol-gold/25 bg-lol-gold/10 px-3 py-1.5 text-sm font-medium text-lol-gold transition-colors hover:bg-lol-gold/20"
+        >
+          <span aria-hidden>←</span>
+          <span>Back</span>
+        </button>
+        <h1 className="text-xl font-bold text-lol-text-bright">Settings</h1>
+      </div>
+
+      <div className="bg-lol-card rounded-xl border border-lol-border/60 p-5">
+        <h2 className="text-sm font-semibold text-lol-text-bright mb-4">Theme</h2>
+        <ThemePicker />
+      </div>
 
       {/* General */}
       <div className="bg-lol-card rounded-xl border border-lol-border/60 p-5">
@@ -346,6 +373,22 @@ export default function Settings() {
             <Switch
               checked={minimizeToTray}
               onChange={toggle("minimize_to_tray", minimizeToTray, setMinimizeToTray)}
+            />
+          </div>
+
+          <div className="border-t border-lol-border" />
+
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-lol-text-bright">Follow my games</p>
+              <p className="text-xs text-lol-text mt-0.5">
+                Open the live view when a game starts loading, and bring the window to the front
+                with the results when it ends. It never comes forward while you are playing.
+              </p>
+            </div>
+            <Switch
+              checked={followGames}
+              onChange={toggle(FOLLOW_GAMES_SETTING, followGames, setFollowGames)}
             />
           </div>
 
@@ -636,6 +679,32 @@ export default function Settings() {
             Open folder
           </button>
         </div>
+      </div>
+
+      <div className="bg-lol-card rounded-xl border border-lol-border/60 p-5 text-xs text-lol-text">
+        <p className="text-sm font-semibold text-lol-text-bright">
+          {APP_NAME}{" "}
+          <button
+            onClick={() =>
+              window.api.openUrl(
+                `https://github.com/Couchraver/mayhem-tracker-es/releases/tag/v${version}`,
+              )
+            }
+            className="cursor-pointer font-normal text-lol-text hover:text-lol-text-bright"
+          >
+            v{version}
+          </button>
+        </p>
+        <p className="mt-1">
+          Based on{" "}
+          <button
+            onClick={() => window.api.openUrl("https://github.com/Yhprum/mayhem-tracker")}
+            className="cursor-pointer text-lol-gold hover:underline"
+          >
+            Mayhem Tracker
+          </button>{" "}
+          by Yhprum, under the MIT license.
+        </p>
       </div>
     </div>
   );

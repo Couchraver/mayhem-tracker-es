@@ -422,7 +422,7 @@ export default function Champions() {
                   <td className="px-2 py-2 text-sm text-lol-text text-right tabular-nums">
                     {(c.avg_damage ?? 0).toLocaleString(LOCALE)}
                   </td>
-                  <td className="px-2 py-2 text-sm text-lol-gold text-right tabular-nums">
+                  <td className="px-2 py-2 text-sm text-coin text-right tabular-nums">
                     {(c.avg_gold ?? 0).toLocaleString(LOCALE)}
                   </td>
                   <td className="px-2 py-2">

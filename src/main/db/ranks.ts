@@ -11,18 +11,26 @@ type RankRow = {
   queue: "solo" | "flex" | null;
   previous_season: number;
   fetched_at: number;
+  other_tier: RankTier | null;
+  other_division: string | null;
+  other_lp: number | null;
+  other_queue: "solo" | "flex" | null;
 };
 
 // An unranked answer never replaces a rank already on file: after a season
 // reset everyone reads as unranked, and the older rank still says more.
 export function savePlayerRank(puuid: string, rank: PlayerRank): void {
   db.prepare(`
-    INSERT INTO player_ranks (puuid, tier, division, lp, queue, previous_season, fetched_at, checked_at)
-    VALUES (@puuid, @tier, @division, @lp, @queue, @previous, @at, @at)
+    INSERT INTO player_ranks (puuid, tier, division, lp, queue, previous_season, fetched_at,
+                              checked_at, other_tier, other_division, other_lp, other_queue)
+    VALUES (@puuid, @tier, @division, @lp, @queue, @previous, @at, @at,
+            @otherTier, @otherDivision, @otherLp, @otherQueue)
     ON CONFLICT(puuid) DO UPDATE SET
       tier = excluded.tier, division = excluded.division, lp = excluded.lp,
       queue = excluded.queue, previous_season = excluded.previous_season,
-      fetched_at = excluded.fetched_at
+      fetched_at = excluded.fetched_at,
+      other_tier = excluded.other_tier, other_division = excluded.other_division,
+      other_lp = excluded.other_lp, other_queue = excluded.other_queue
     WHERE excluded.tier IS NOT NULL OR player_ranks.tier IS NULL
   `).run({
     puuid,
@@ -32,6 +40,10 @@ export function savePlayerRank(puuid: string, rank: PlayerRank): void {
     queue: rank.queue,
     previous: rank.previousSeason ? 1 : 0,
     at: rank.fetchedAt,
+    otherTier: rank.other?.tier ?? null,
+    otherDivision: rank.other?.division ?? null,
+    otherLp: rank.other?.lp ?? null,
+    otherQueue: rank.other?.queue ?? null,
   });
   db.prepare("UPDATE player_ranks SET checked_at = ? WHERE puuid = ?").run(rank.fetchedAt, puuid);
 }
@@ -51,6 +63,15 @@ export function getPlayerRanks(puuids: string[]): Map<string, PlayerRank> {
         queue: r.queue,
         previousSeason: r.previous_season === 1,
         fetchedAt: r.fetched_at,
+        other:
+          r.other_tier && r.other_queue
+            ? {
+                tier: r.other_tier,
+                division: r.other_division,
+                lp: r.other_lp ?? 0,
+                queue: r.other_queue,
+              }
+            : null,
       },
     ]),
   );

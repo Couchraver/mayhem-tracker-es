@@ -16,13 +16,24 @@ export const RANK_TIERS = [
 
 export type RankTier = (typeof RANK_TIERS)[number];
 
-export interface PlayerRank {
-  // Null when the client answered and the player has no rank
-  tier: RankTier | null;
+// Where someone stands in one of the two ranked queues
+export interface QueueRank {
+  tier: RankTier;
   // I to IV, null from Master up, where there are no divisions
   division: string | null;
   lp: number;
+  queue: "solo" | "flex";
+}
+
+// The higher of a player's two queues, which is what they are shown and
+// averaged by, with the other one kept beside it
+export interface PlayerRank {
+  // Null when the client answered and the player has no rank
+  tier: RankTier | null;
+  division: string | null;
+  lp: number;
   queue: "solo" | "flex" | null;
+  other: QueueRank | null;
   // The rank they ended last season on, for someone unranked in this one
   previousSeason: boolean;
   // When the client gave this answer, which can be long after the game it is
@@ -47,6 +58,11 @@ function rankStep(tier: RankTier, division: string | null): number {
   const index = RANK_TIERS.indexOf(tier);
   if (index >= MASTER_INDEX) return MASTER_INDEX * 4 + (index - MASTER_INDEX);
   return index * 4 + Math.max(DIVISIONS.indexOf(division ?? "IV"), 0);
+}
+
+// Highest first
+export function compareRanks(a: QueueRank, b: QueueRank): number {
+  return rankStep(b.tier, b.division) - rankStep(a.tier, a.division) || b.lp - a.lp;
 }
 
 export function rankName(tier: RankTier, division: string | null): string {

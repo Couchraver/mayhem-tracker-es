@@ -25,7 +25,7 @@ function formatDay(at: number): string {
   });
 }
 
-// One player's ranked tier. The card behind it dates the answer, because the
+// One player's ranked tier, the higher of their two queues. The card behind it dates the answer, because the
 // rank is today's and the game it sits beside can be months old.
 export function RankBadge({
   rank,
@@ -38,11 +38,22 @@ export function RankBadge({
 
   const details = rank.tier ? (
     <>
-      <div className="font-semibold" style={{ color: RANK_COLORS[rank.tier] }}>
-        <span>{rankName(rank.tier, rank.division)}</span>
-        {!rank.previousSeason && <span className="text-lol-text-bright"> · {rank.lp} LP</span>}
-      </div>
-      <div>{rank.queue === "flex" ? "Ranked Flex" : "Ranked Solo/Duo"}</div>
+      {[rank, rank.other].map(
+        (queue) =>
+          queue?.tier && (
+            <div key={queue.queue} className="flex justify-between gap-3">
+              <span>{queue.queue === "flex" ? "Ranked Flex" : "Ranked Solo/Duo"}</span>
+              <span className="whitespace-nowrap font-semibold">
+                <span style={{ color: RANK_COLORS[queue.tier] }}>
+                  {rankName(queue.tier, queue.division)}
+                </span>
+                {!rank.previousSeason && (
+                  <span className="text-lol-text-bright"> · {queue.lp} LP</span>
+                )}
+              </span>
+            </div>
+          ),
+      )}
       {rank.previousSeason && <div>Where they ended last season</div>}
     </>
   ) : (
@@ -51,7 +62,7 @@ export function RankBadge({
 
   return (
     <HoverCard
-      width={230}
+      width={270}
       content={
         <>
           {details}
@@ -87,7 +98,8 @@ export function TeamRank({ ranks }: { ranks: (PlayerRank | null | undefined)[] }
             average.
           </div>
           <div className="text-[11px] text-lol-text/70">
-            Summoner's Rift ranked, as a rough guide to skill: ARAM has no public rank.
+            Each player's higher rank between Solo/Duo and Flex, as a rough guide to skill: ARAM has
+            no public rank.
           </div>
         </>
       }

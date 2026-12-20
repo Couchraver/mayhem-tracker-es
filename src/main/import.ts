@@ -168,7 +168,7 @@ export async function importBackupFile(file: string, win: BrowserWindow | null):
       (key, text) => values.set(key, text),
       () => total++,
     );
-    if (!header.sawGames) throw new Error("That file isn't a Mayhem Tracker backup");
+    if (!header.sawGames) throw new Error("That file isn't a Caosímetro backup");
 
     const read = (key: string) => {
       const text = values.get(key);

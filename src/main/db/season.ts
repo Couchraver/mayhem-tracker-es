@@ -13,6 +13,7 @@ import { db } from "./connection";
 import { type CareerFilter, careerRows, careerWhere, computeRecords } from "./records";
 import { EXCLUDED_ITEMS_SQL, ITEM_SLOTS, itemSlotUnion } from "./stats";
 import { getTeammateStats } from "./teammates";
+import { getTimeSpent } from "./time-spent";
 
 const TOP_CHAMPIONS = 6;
 const TOP_AUGMENTS = 6;
@@ -380,6 +381,7 @@ export function getSeasonRecap(
     games: rows.length,
     wins,
     duration,
+    time: getTimeSpent(filter),
     days: dayList,
     busiestDay,
     dayStreak: longestStreak(dayList),

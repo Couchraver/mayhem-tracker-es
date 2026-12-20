@@ -47,6 +47,7 @@ const api: ElectronAPI = {
   onStatusChanged: subscribe("lcu:status-changed"),
   onGamesUpdated: subscribe("lcu:games-updated"),
   onRanksUpdated: subscribe("ranks:updated"),
+  onShowResults: subscribe("live:results"),
   onUpdateProgress: subscribe("update:progress"),
   onImportProgress: subscribe("data:import-progress"),
   onMaximizedChanged: subscribe("window:maximized-changed"),

@@ -112,6 +112,6 @@ export function startLogging(): void {
   app.on("web-contents-created", (_event, contents) => watchRenderer(contents));
 
   write("INFO", [
-    `Mayhem Tracker ${app.getVersion()}, Electron ${process.versions.electron}, ${os.type()} ${os.release()}`,
+    `Caosímetro ${app.getVersion()}, Electron ${process.versions.electron}, ${os.type()} ${os.release()}`,
   ]);
 }

@@ -5,6 +5,7 @@ import { useChampionData } from "../hooks/useChampions";
 import { useCardCapture, useLookupGrace } from "../hooks/useCardCapture";
 import { formatDateTime, formatDuration } from "../lib/format";
 import MatchScoreboard from "../components/MatchScoreboard";
+import { APP_NAME } from "../../shared/app";
 import SummonerIcon from "../components/SummonerIcon";
 
 /**
@@ -98,7 +99,7 @@ function CardHeading({ card, puuids }: { card: GameCardData; puuids: string[] | 
         <Dot />
         <span>{formatDuration(game.game_duration)}</span>
         <span className="ml-auto text-[10px] uppercase tracking-[0.2em] text-lol-text/50">
-          Mayhem Tracker
+          {APP_NAME}
         </span>
       </div>
     </div>

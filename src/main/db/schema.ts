@@ -221,7 +221,7 @@ function createTables() {
     );
 
     -- Where each player we've shared a game with stands in Summoner's Rift
-    -- ranked, as a rough read on their skill. One row per player rather than
+    -- ranked, in the higher of their two queues, as a rough read on their skill. One row per player rather than
     -- per game: the client only knows today's rank, so there is no past one to
     -- pin to an old match. fetched_at dates the rank, checked_at the last time
     -- we asked, which moves on its own when the answer was "unranked" and the
@@ -234,7 +234,12 @@ function createTables() {
       queue           TEXT,
       previous_season INTEGER NOT NULL DEFAULT 0,
       fetched_at      INTEGER NOT NULL,
-      checked_at      INTEGER NOT NULL
+      checked_at      INTEGER NOT NULL,
+      -- The lower of their two queues, when they are ranked in both
+      other_tier      TEXT,
+      other_division  TEXT,
+      other_lp        INTEGER,
+      other_queue     TEXT
     );
   `);
 }

@@ -8,7 +8,8 @@ import type {
 } from "../../shared/api";
 import { ordinal } from "../../shared/text";
 import { systemLocale } from "../locale";
-import { sessionDay } from "../../shared/session";
+import { sessionBounds, sessionDay } from "../../shared/session";
+import { getTimeSpent } from "./time-spent";
 import { ARAM_S_GRADE_CHALLENGE_ID } from "../../shared/challenges";
 import { getGameChallenges } from "./challenges";
 import { getGameMapName } from "./live";
@@ -331,7 +332,7 @@ export function getGameRecap(gameId?: number): GameRecap | null {
     deaths: 0,
     assists: 0,
     avgScore: null as number | null,
-    duration: 0,
+    time: getTimeSpent(sessionBounds(day)),
   };
   let sessionScore = 0;
   let sessionScored = 0;
@@ -341,7 +342,6 @@ export function getGameRecap(gameId?: number): GameRecap | null {
     session.kills += r.kills;
     session.deaths += r.deaths;
     session.assists += r.assists;
-    session.duration += r.game_duration;
     if (r.score != null) {
       sessionScore += r.score;
       sessionScored++;

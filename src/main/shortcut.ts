@@ -1,10 +1,22 @@
 import { app, shell } from "electron";
+import fs from "fs";
 import path from "path";
+import { APP_NAME } from "../shared/app";
 
 // Windows groups taskbar entries and attributes notifications by this id, and
 // only substitutes a pinned shortcut for the running exe when the shortcut
 // carries the same one — so the app and the shortcut below must agree.
 export const APP_USER_MODEL_ID = "com.mayhem-tracker.app";
+
+// Versions before the app was renamed wrote their shortcut under the package
+// name. Left alone it would stay in the Start Menu as a second, stale entry.
+function removeFormerShortcut(link: string) {
+  try {
+    if (shell.readShortcutLink(link).appUserModelId === APP_USER_MODEL_ID) fs.rmSync(link);
+  } catch {
+    // Not there, which is the usual case
+  }
+}
 
 // The portable build runs from a temp copy that its launcher extracts on start
 // and deletes on exit, so pinning the running window would pin a path that no
@@ -15,14 +27,15 @@ export function ensureStartMenuShortcut() {
   const exe = process.env.PORTABLE_EXECUTABLE_FILE;
   if (process.platform !== "win32" || !exe) return;
 
-  const link = path.join(
+  const programs = path.join(
     app.getPath("appData"),
     "Microsoft",
     "Windows",
     "Start Menu",
     "Programs",
-    `${app.getName()}.lnk`,
   );
+  const link = path.join(programs, `${APP_NAME}.lnk`);
+  removeFormerShortcut(path.join(programs, `${app.getName()}.lnk`));
 
   try {
     const existing = shell.readShortcutLink(link);
@@ -35,7 +48,7 @@ export function ensureStartMenuShortcut() {
     shell.writeShortcutLink(link, "create", {
       target: exe,
       cwd: path.dirname(exe),
-      description: app.getName(),
+      description: APP_NAME,
       appUserModelId: APP_USER_MODEL_ID,
     });
   } catch (err) {

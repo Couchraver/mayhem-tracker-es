@@ -197,6 +197,9 @@ export interface MatchParticipantRecord {
   grade?: string | null;
   // Their ranked tier as last looked up, null until it has been
   rank?: PlayerRank | null;
+  // Read from the stored payload, so null for a game that came without it
+  mitigated?: number | null;
+  ccTime?: number | null;
 }
 
 export interface MatchDetail {
@@ -255,10 +258,16 @@ export interface AugmentStatsDetailedResult {
   augments: AugmentStatsDetailed[];
 }
 
+// Seconds given over to playing: the games themselves, remakes included, and
+// the stretches between them
+export interface TimeSpent {
+  playing: number;
+  between: number;
+}
+
 export interface DashboardData {
   totalGames: number;
-  // Seconds of game time across every counted game
-  totalDuration: number;
+  time: TimeSpent;
   wins: number;
   totalKills: number;
   totalDeaths: number;
@@ -540,6 +549,9 @@ export interface ParsedParticipant {
   participantId: number;
   grade?: string | null;
   rank?: PlayerRank | null;
+  // Read from the stored payload, so null for a game that came without it
+  mitigated?: number | null;
+  ccTime?: number | null;
   championId: number;
   teamId: number;
   puuid: string | null;
@@ -764,8 +776,7 @@ export interface RecapSession {
   deaths: number;
   assists: number;
   avgScore: number | null;
-  // Seconds of game time
-  duration: number;
+  time: TimeSpent;
 }
 
 export interface RecapStreak {
@@ -905,8 +916,9 @@ export interface SeasonRecap {
   lastGame: number | null;
   games: number;
   wins: number;
-  // Seconds of game time
+  // Seconds of game time, for averages over the counted games
   duration: number;
+  time: TimeSpent;
   // Every day with a game in it, in order
   days: SeasonDay[];
   busiestDay: SeasonDay | null;
@@ -1115,6 +1127,8 @@ export interface ElectronAPI {
   onStatusChanged: (callback: (status: LcuStatus) => void) => () => void;
   onGamesUpdated: (callback: () => void) => () => void;
   onRanksUpdated: (callback: () => void) => () => void;
+  // A match just ended and its results are stored
+  onShowResults: (callback: () => void) => () => void;
   getSetting: (key: string) => Promise<string | null>;
   isAutoStartSupported: () => Promise<boolean>;
   setSetting: (key: string, value: string) => Promise<void>;
@@ -1241,6 +1255,7 @@ export interface RendererEvents {
   "lcu:status-changed": LcuStatus;
   "lcu:games-updated": void;
   "ranks:updated": void;
+  "live:results": void;
   "lcu:backfill-progress": BackfillProgress;
   "lcu:backfill-done": BackfillResult | { error: string };
   "live:changed": LiveGameSnapshot;

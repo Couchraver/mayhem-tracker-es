@@ -148,7 +148,7 @@ function TeamScoreboard({
             <span className="text-sky-400">{formatCompact(totals.taken)}</span>
           </TeamStat>
           <TeamStat label="Gold">
-            <span className="text-lol-gold">{formatCompact(totals.gold)}</span>
+            <span className="text-coin">{formatCompact(totals.gold)}</span>
           </TeamStat>
           <TeamStat label="Heal">
             <span className="text-emerald-400">{formatCompact(totals.heal)}</span>
@@ -235,8 +235,8 @@ function TeamStat({ label, children }: { label: string; children: ReactNode }) {
 function ScoreboardBar({ value, max, color }: { value: number; max: number; color: string }) {
   const pct = max > 0 ? Math.round((value / max) * 100) : 0;
   return (
-    <div className="h-4 bg-white/5 rounded-sm overflow-hidden relative">
-      <div className={`h-full rounded-sm ${color}`} style={{ width: `${pct}%` }} />
+    <div className="stat-track h-4">
+      <div className="stat-fill soft" style={{ width: `${pct}%`, ["--bar" as string]: color }} />
       <span className="absolute inset-0 flex items-center justify-end pr-1 text-[10px] font-medium text-white/90 leading-none tabular-nums">
         {formatCompact(value)}
       </span>
@@ -305,14 +305,14 @@ function PlayerRow({
       <ScoreboardBar
         value={p.totalDamageDealtToChampions}
         max={maxStats.dmg}
-        color="bg-red-400/50"
+        color="var(--color-red-400)"
       />
 
       {/* Damage taken */}
-      <ScoreboardBar value={p.totalDamageTaken} max={maxStats.taken} color="bg-sky-400/50" />
+      <ScoreboardBar value={p.totalDamageTaken} max={maxStats.taken} color="var(--color-sky-400)" />
 
       {/* Gold */}
-      <div className="text-right text-[11px] text-lol-gold tabular-nums">
+      <div className="text-right text-[11px] text-coin tabular-nums">
         {formatCompact(p.goldEarned)}
       </div>
 

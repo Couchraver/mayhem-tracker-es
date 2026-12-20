@@ -25,6 +25,7 @@ import ChampionIcon from "../components/ChampionIcon";
 import AugmentIcon from "../components/AugmentIcon";
 import ItemIcon from "../components/ItemIcon";
 import MatchScoreboard from "../components/MatchScoreboard";
+import TimeSpentLabel from "../components/TimeSpentLabel";
 import MultikillBadge from "../components/MultikillBadge";
 import StatBars from "../components/StatBars";
 import ScoreCell from "../components/ScoreCell";
@@ -913,6 +914,7 @@ function ProfileCard({
   dashboard: DashboardData;
 }) {
   const losses = dashboard.totalGames - dashboard.wins;
+  const spent = dashboard.time.playing + dashboard.time.between;
   // Oldest on the left so the strip reads left-to-right in time
   const pips = dashboard.recentForm.slice().reverse();
 
@@ -933,10 +935,23 @@ function ProfileCard({
           {/* The totals below pool every tracked account, so say when the name
               above only accounts for part of them */}
           <div className="text-[11px] text-lol-text truncate">
-            {dashboard.totalGames.toLocaleString(LOCALE)}{" "}
-            {dashboard.totalGames === 1 ? "game" : "games"}
-            {dashboard.totalDuration > 0 && ` · ${formatPlaytime(dashboard.totalDuration)} played`}
-            {dashboard.accounts > 1 && ` · ${dashboard.accounts} accounts`}
+            <span>
+              {`${dashboard.totalGames.toLocaleString(LOCALE)} ${dashboard.totalGames === 1 ? "game" : "games"}`}
+            </span>
+            {spent > 0 && (
+              <>
+                {" "}
+                <TimeSpentLabel time={dashboard.time}>
+                  {`· ${formatPlaytime(spent)} of your time`}
+                </TimeSpentLabel>
+              </>
+            )}
+            {dashboard.accounts > 1 && (
+              <>
+                {" "}
+                <span>{`· ${dashboard.accounts} accounts`}</span>
+              </>
+            )}
           </div>
         </div>
       </div>

@@ -48,7 +48,7 @@ const examples = Object.entries(es)
   .filter(([k, v]) => k !== v && k.length < 60)
   .slice(0, 80);
 
-const SYSTEM = `Traduces la interfaz de "Mayhem Tracker", una app de escritorio que registra partidas del modo ARAM: Caos (ARAM Mayhem) de League of Legends, del inglés al español latinoamericano neutro (tuteo, términos del cliente de LoL en español: asesinatos, aumentos, objetos, campeones, partida, súbditos, torreta, inhibidor, nexo).
+const SYSTEM = `Traduces la interfaz de "Caosímetro", una app de escritorio que registra partidas del modo ARAM: Caos (ARAM Mayhem) de League of Legends, del inglés al español latinoamericano neutro (tuteo, términos del cliente de LoL en español: asesinatos, aumentos, objetos, campeones, partida, súbditos, torreta, inhibidor, nexo).
 
 Reglas:
 - Conserva exactamente los marcadores {0}, {1}... (pueden cambiar de orden si el español lo pide) y los espacios al principio o al final.

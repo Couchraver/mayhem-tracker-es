@@ -5,6 +5,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { sendToRenderer } from "./ipc";
+import { APP_EXE } from "../shared/app";
 import type { ReleaseNote, UpdateInfo } from "../shared/api";
 
 const CHECK_TIMEOUT_MS = 10_000;
@@ -222,10 +223,9 @@ export async function downloadAndInstall(
     return { success: false, error: `Download failed: ${err.message}` };
   }
 
-  // Install under the artifact name (productName minus spaces) regardless of the
-  // current filename, so exes downloaded before the version was dropped from the
-  // artifact name get migrated.
-  const targetExe = path.join(path.dirname(portableExe), `${app.getName().replace(/ /g, "")}.exe`);
+  // Install under the artifact name regardless of the current filename, so exes
+  // saved under an earlier name get migrated.
+  const targetExe = path.join(path.dirname(portableExe), APP_EXE);
   const stagedExe = `${targetExe}.new`;
 
   // The running portable exe is locked by the OS until the app fully exits, so a

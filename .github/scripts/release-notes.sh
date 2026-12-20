@@ -24,11 +24,11 @@ echo
 cat <<EOF
 ## Instalación
 
-Descarga \`MayhemTracker.exe\` y ábrelo; no hace falta instalar nada. Si ya tienes la app, se actualiza sola.
+Descarga \`Caosimetro.exe\` y ábrelo; no hace falta instalar nada. Si ya tienes la app, se actualiza sola.
 
 **Si Windows muestra "Windows protegió tu PC":** es normal, el archivo no tiene firma digital. Haz clic en **Más información** y después en **Ejecutar de todas formas**. Solo pasa la primera vez.
 
-SHA256 de \`MayhemTracker.exe\` (en PowerShell: \`Get-FileHash .\\MayhemTracker.exe\`):
+SHA256 de \`Caosimetro.exe\` (en PowerShell: \`Get-FileHash .\\Caosimetro.exe\`):
 
 \`\`\`
 $HASH

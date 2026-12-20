@@ -40,7 +40,7 @@ import {
   CoinsIcon,
   CrosshairIcon,
   FlameIcon,
-  MayhemIcon,
+  AppIcon,
   MedalIcon,
   SparklesIcon,
   SwordsIcon,
@@ -49,6 +49,8 @@ import {
   UsersIcon,
   ZapIcon,
 } from "./icons";
+import { APP_NAME } from "../../shared/app";
+import TimeSpentLabel from "./TimeSpentLabel";
 
 // Matching the six champions and augments the main process sends, so the
 // three lists line up
@@ -183,10 +185,14 @@ export default function SeasonRecapCard({
           <WinRateBar wins={recap.wins} total={recap.games} />
         </StatCard>
         <StatCard
-          label="Time played"
+          label="Time spent"
           icon={<ClockIcon className="h-3 w-3" />}
           accent="sky"
-          value={formatPlaytime(recap.duration)}
+          value={
+            <TimeSpentLabel time={recap.time}>
+              {formatPlaytime(recap.time.playing + recap.time.between)}
+            </TimeSpentLabel>
+          }
           subtext={`${formatDuration(Math.round(recap.duration / recap.games))} average game length`}
         />
         <StatCard
@@ -365,10 +371,10 @@ function Header({
         <div className="ml-auto flex flex-col items-end gap-5 self-stretch">
           <div className="flex items-center gap-2">
             <div className="flex h-6 w-6 items-center justify-center rounded-md border border-lol-gold/40 bg-lol-gold/10">
-              <MayhemIcon className="h-4 w-4 text-lol-gold" />
+              <AppIcon className="h-4 w-4 text-lol-gold" />
             </div>
             <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-lol-text-bright/80">
-              Mayhem Tracker
+              {APP_NAME}
             </span>
           </div>
           {topChampion && (

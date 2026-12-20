@@ -13,6 +13,9 @@ import { startGradeTracking } from "./grades";
 import { startRankTracking, stopRankTracking } from "./ranks";
 import { loadChampionData, loadAugmentData, waitForChampionData } from "./dragon";
 import { applySecurityPolicy } from "./security";
+import { startResultsTracking, stopResultsTracking } from "./results";
+import { APP_NAME } from "../shared/app";
+import { findTheme, THEME_SETTING } from "../shared/themes";
 import { APP_USER_MODEL_ID, ensureStartMenuShortcut } from "./shortcut";
 import { syncAutoStart, HIDDEN_FLAG } from "./autostart";
 
@@ -60,7 +63,7 @@ function createWindow(): BrowserWindow {
     icon: iconPath,
     show: !launchedHidden,
     frame: false,
-    backgroundColor: "#0b0e14",
+    backgroundColor: findTheme(getSetting(THEME_SETTING)).dark,
     webPreferences: {
       preload: path.join(__dirname, "../preload/index.js"),
       additionalArguments: localeArguments(),
@@ -142,7 +145,7 @@ function createTray() {
     },
   ]);
 
-  tray.setToolTip("Mayhem Tracker");
+  tray.setToolTip(APP_NAME);
   tray.setContextMenu(contextMenu);
   tray.on("double-click", () => {
     mainWindow?.show();
@@ -198,6 +201,8 @@ app.whenReady().then(async () => {
   // Looks up the ranked tier of everyone in the stored games, as a rough read
   // on how strong each lobby was
   startRankTracking(win);
+  // Brings the window up with the results when a match ends
+  startResultsTracking(win);
   startBackupSchedule();
 });
 
@@ -237,6 +242,7 @@ app.on("will-quit", () => {
   console.log("Shutting down");
   stopLiveTracking();
   stopRankTracking();
+  stopResultsTracking();
   stopBackupSchedule();
   closeDatabase();
 });

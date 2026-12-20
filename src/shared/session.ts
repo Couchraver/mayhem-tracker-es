@@ -23,6 +23,12 @@ export function sessionDay(ms: number): number {
   return d.getTime();
 }
 
+// The moments a session day opens and closes, for a day as sessionDay gives it
+export function sessionBounds(day: number): { from: number; to: number } {
+  const at = (midnight: number) => new Date(midnight).setHours(DAY_START_HOUR);
+  return { from: at(day), to: at(addDays(day, 1)) };
+}
+
 // The weekday weeks open on in `locale`, numbered the way getDay() numbers them
 // (0 = Sunday): Sunday in en-US and pt-BR, Monday across most of Europe,
 // Saturday in fa-IR. Monday when the runtime can't say.

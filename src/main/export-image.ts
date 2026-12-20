@@ -21,6 +21,7 @@ import {
 } from "../shared/card";
 import { ALL_TIME_ID, findSeason } from "../shared/seasons";
 import { dayKey } from "../shared/session";
+import { findTheme, THEME_SETTING } from "../shared/themes";
 
 // Rasterised a little above the layout size, so the small text holds up where
 // the image is scaled up a bit rather than pinned at 1:1. Past this the file
@@ -89,7 +90,7 @@ function createCardWindow(): BrowserWindow {
     // exactly the width of the image it ends up in
     useContentSize: true,
     show: false,
-    backgroundColor: "#0b0e14",
+    backgroundColor: findTheme(db.getSetting(THEME_SETTING)).dark,
     webPreferences: {
       preload: path.join(__dirname, "../preload/index.js"),
       additionalArguments: localeArguments(),

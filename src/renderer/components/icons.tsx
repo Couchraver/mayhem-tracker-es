@@ -36,16 +36,15 @@ export function SwordsIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** The app's mark: the hourglass below laid on its side, which makes an M. */
-export function MayhemIcon(props: SVGProps<SVGSVGElement>) {
+/** The app's mark: a gauge whose needle has gone past the end of its dial. */
+export function AppIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <Icon {...props}>
-      {/* front diagonal: unbroken between the two uprights */}
-      <path d="M5 19V5l14 14V5" />
-      {/* back diagonal: gap where it passes behind the front one */}
-      <path d="M19 5l-4.5 4.5" />
-      <path d="M9.5 14.5 5 19" />
-    </Icon>
+    <svg viewBox="6 8 54 44" fill="none" strokeLinecap="round" aria-hidden="true" {...props}>
+      <path d="M12 45a21 21 0 0 1 34-21" stroke="currentColor" strokeWidth={6.5} />
+      <path d="M31 45 54 28" stroke="var(--color-spark)" strokeWidth={5.5} />
+      <path d="m51 16 3-5M56 20l3-1.500" stroke="var(--color-spark)" strokeWidth={3} />
+      <circle cx={31} cy={45} r={5.5} fill="var(--color-lol-text-bright)" />
+    </svg>
   );
 }
 
