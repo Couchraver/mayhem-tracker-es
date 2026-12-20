@@ -9,6 +9,7 @@ Es una versión independiente basada en [Mayhem Tracker](https://github.com/Yhpr
 - Detecta las partidas automáticamente a través del cliente de League
 - Historial con el detalle de cada partida, marcador en vivo y resumen al terminar
 - **Nota de maestría (S+, S, A…) de cada partida**, tuya y de tus premades
+- **Rango de cada jugador** desde la pantalla de carga, promedio de cada equipo y porcentaje de victorias según el nivel de los rivales. Es el rango actual de la Grieta, como guía aproximada: ARAM no tiene uno público
 - Estadísticas de campeones, aumentos y amigos, con porcentaje de victorias
 - Resúmenes de temporada y partidas exportables como imagen PNG
 - Base de datos local SQLite con copias de seguridad automáticas

@@ -23,6 +23,7 @@ import SummonerSpellIcon from "./SummonerSpellIcon";
 import MultikillBadge from "./MultikillBadge";
 import { ScoreBadge } from "./ScoreCell";
 import GradeBadge from "./GradeBadge";
+import { RankBadge, TeamRank } from "./RankBadge";
 import Kda from "./Kda";
 import RiotId from "./RiotId";
 
@@ -127,6 +128,7 @@ function TeamScoreboard({
           Team {teamId === 100 ? "1" : "2"} — {isWin ? "Victory" : "Defeat"}
         </span>
         <div className="ml-auto flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <TeamRank ranks={players.map((p) => p.rank)} />
           <TeamStat label="Avg score">
             <span
               className={totals.avgScore != null ? scoreColor(totals.avgScore) : "text-lol-text"}
@@ -282,6 +284,7 @@ function PlayerRow({
           <RiotId id={p.summonerName} />
         </div>
         <div className="text-[10px] text-lol-text truncate">
+          <RankBadge rank={p.rank} className="mr-1" />
           {getChampionName(champData, p.championId)}
           <GradeBadge grade={p.grade} className="ml-1" />
         </div>

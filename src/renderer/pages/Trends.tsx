@@ -13,6 +13,8 @@ import {
 } from "../lib/format";
 import QueueSelect from "../components/QueueSelect";
 import ActivityCalendar from "../components/ActivityCalendar";
+import { RANK_COLORS } from "../components/RankBadge";
+import { rankName } from "../../shared/rank";
 import { dayKey, daysIntoWeek } from "../../shared/session";
 
 // ---- Time helpers ----
@@ -548,6 +550,51 @@ function PatchBars({ patches }: { patches: TrendsData["patches"] }) {
   );
 }
 
+// ---- Results by enemy rank ----
+
+function EnemyRankBars({ data }: { data: TrendsData["enemyRanks"] }) {
+  const { tiers, playersChecked, playersTotal } = data;
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-lol-text">
+        Your win rate by the enemy team's average rank. Games with fewer than 3 ranked enemies are
+        left out.
+      </p>
+      {tiers.map(({ tier, games, wins }) => {
+        const rate = wins / games;
+        return (
+          <div
+            key={tier}
+            className="grid grid-cols-[88px_1fr_44px_190px] items-center gap-3 text-xs"
+          >
+            <span className="font-medium" style={{ color: RANK_COLORS[tier] }}>
+              {rankName(tier, null)}
+            </span>
+            <div className="relative h-4 rounded-sm bg-white/5">
+              <div
+                className="h-full rounded-sm"
+                style={{ width: `${rate * 100}%`, background: patchBarColor(rate * 100) }}
+              />
+              <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-lol-text/40" />
+            </div>
+            <span className="text-right font-medium tabular-nums text-lol-text-bright">
+              {formatPercent(rate, 0)}
+            </span>
+            <span className="tabular-nums text-lol-text">{recordDetail(games, wins)}</span>
+          </div>
+        );
+      })}
+      {playersChecked < playersTotal && (
+        <p className="text-xs text-lol-text">
+          Looking up ranks: {playersChecked.toLocaleString(LOCALE)} of{" "}
+          {playersTotal.toLocaleString(LOCALE)} players so far. It continues while the League client
+          is open and you are not in a game.
+        </p>
+      )}
+    </div>
+  );
+}
+
 // ---- When-you-play breakdowns ----
 //
 // Same grammar as the charts above: faint bars for how much was played, gold
@@ -622,8 +669,11 @@ export default function Trends() {
   const { data, refetch } = useIpc<TrendsData>(() => window.api.getTrends(queue), [queue]);
 
   useEffect(() => {
-    const unsub = window.api.onGamesUpdated(() => refetch());
-    return unsub;
+    const unsubs = [
+      window.api.onGamesUpdated(() => refetch()),
+      window.api.onRanksUpdated(() => refetch()),
+    ];
+    return () => unsubs.forEach((unsub) => unsub());
   }, [refetch]);
 
   const spanDays = useMemo(() => {
@@ -759,6 +809,10 @@ export default function Trends() {
           <PatchBars patches={data.patches} />
         </Card>
       )}
+
+      <Card title="Win Rate by Enemy Rank">
+        <EnemyRankBars data={data.enemyRanks} />
+      </Card>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         <Card title="By Day of Week">

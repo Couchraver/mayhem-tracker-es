@@ -219,6 +219,23 @@ function createTables() {
       grade       TEXT NOT NULL,
       PRIMARY KEY (game_id, puuid)
     );
+
+    -- Where each player we've shared a game with stands in Summoner's Rift
+    -- ranked, as a rough read on their skill. One row per player rather than
+    -- per game: the client only knows today's rank, so there is no past one to
+    -- pin to an old match. fetched_at dates the rank, checked_at the last time
+    -- we asked, which moves on its own when the answer was "unranked" and the
+    -- older rank was kept. Outside the export: it rebuilds itself.
+    CREATE TABLE IF NOT EXISTS player_ranks (
+      puuid           TEXT PRIMARY KEY,
+      tier            TEXT,
+      division        TEXT,
+      lp              INTEGER NOT NULL DEFAULT 0,
+      queue           TEXT,
+      previous_season INTEGER NOT NULL DEFAULT 0,
+      fetched_at      INTEGER NOT NULL,
+      checked_at      INTEGER NOT NULL
+    );
   `);
 }
 

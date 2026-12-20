@@ -7,6 +7,7 @@ import ItemIcon from "./ItemIcon";
 import SummonerSpellIcon from "./SummonerSpellIcon";
 import Kda from "./Kda";
 import RiotId from "./RiotId";
+import { RankBadge, TeamRank } from "./RankBadge";
 
 const GRID_COLS = "grid-cols-[44px_minmax(90px,1fr)_34px_72px_44px_minmax(176px,auto)_108px]";
 
@@ -60,12 +61,15 @@ function LiveTeam({
           {teamId === 100 ? "Blue Team" : "Red Team"}
           {ours && <span className="text-lol-text font-normal"> · yours</span>}
         </span>
-        <span className="ml-auto text-[11px] text-lol-text">
-          <span className="text-lol-text-bright font-medium">
-            <Kda kills={kills} deaths={deaths} assists={assists} />
-          </span>{" "}
-          team KDA
-        </span>
+        <div className="ml-auto flex items-baseline gap-x-4">
+          <TeamRank ranks={players.map((p) => p.rank)} />
+          <span className="text-[11px] text-lol-text">
+            <span className="text-lol-text-bright font-medium">
+              <Kda kills={kills} deaths={deaths} assists={assists} />
+            </span>{" "}
+            team KDA
+          </span>
+        </div>
       </div>
 
       <div
@@ -90,6 +94,8 @@ function LiveTeam({
 function LivePlayerRow({ player, champData }: { player: LivePlayer; champData: ChampionData }) {
   const championName =
     player.championId > 0 ? getChampionName(champData, player.championId) : player.championName;
+  // The client's loading roster can leave the name out
+  const displayName = player.name || championName;
 
   return (
     <div
@@ -125,13 +131,16 @@ function LivePlayerRow({ player, champData }: { player: LivePlayer; champData: C
               className="hover:text-lol-gold transition-colors"
               title={`${player.gamesWithUs} games on your team`}
             >
-              <RiotId id={player.name} />
+              <RiotId id={displayName} />
             </Link>
           ) : (
-            <RiotId id={player.name} />
+            <RiotId id={displayName} />
           )}
         </div>
-        <div className="text-[10px] text-lol-text truncate">{championName}</div>
+        <div className="text-[10px] text-lol-text truncate">
+          <RankBadge rank={player.rank} className="mr-1" />
+          {championName}
+        </div>
       </div>
 
       <div className="text-right text-[11px] text-lol-text-bright tabular-nums">

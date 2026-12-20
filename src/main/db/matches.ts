@@ -17,6 +17,7 @@ import type {
   GameAugment,
 } from "../../shared/api";
 import { db } from "./connection";
+import { getPlayerRanks } from "./ranks";
 import { SEASONS } from "../../shared/seasons";
 import { hideRemakes, applyQueueFilter, applySeasonFilter } from "./filters";
 import { getSetting } from "./settings";
@@ -429,6 +430,8 @@ function getMatchParticipants(gameId: number): MatchParticipantRecord[] {
     else augments.set(row.participant_id, [row.augment_id]);
   }
 
+  const ranks = getPlayerRanks(rows.map((r) => r.puuid).filter(Boolean));
+
   return rows.map((r) => ({
     participantId: r.participant_id,
     puuid: r.puuid,
@@ -454,6 +457,7 @@ function getMatchParticipants(gameId: number): MatchParticipantRecord[] {
     items: [r.item0, r.item1, r.item2, r.item3, r.item4, r.item5, r.item6].map((i) => i ?? 0),
     augments: augments.get(r.participant_id) ?? [],
     grade: r.grade ?? null,
+    rank: ranks.get(r.puuid) ?? null,
   }));
 }
 

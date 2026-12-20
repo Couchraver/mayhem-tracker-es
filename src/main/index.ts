@@ -10,6 +10,7 @@ import { startPolling, stopPolling, isClientConnected, fetchNewGames } from "./l
 import { startLiveTracking, stopLiveTracking } from "./live";
 import { startChallengeTracking } from "./challenges";
 import { startGradeTracking } from "./grades";
+import { startRankTracking, stopRankTracking } from "./ranks";
 import { loadChampionData, loadAugmentData, waitForChampionData } from "./dragon";
 import { applySecurityPolicy } from "./security";
 import { APP_USER_MODEL_ID, ensureStartMenuShortcut } from "./shortcut";
@@ -194,6 +195,9 @@ app.whenReady().then(async () => {
   // client keeps no history of its own, so a day nobody writes down is gone.
   startChallengeTracking(win);
   startGradeTracking(win);
+  // Looks up the ranked tier of everyone in the stored games, as a rough read
+  // on how strong each lobby was
+  startRankTracking(win);
   startBackupSchedule();
 });
 
@@ -232,6 +236,7 @@ app.on("will-quit", () => {
   // stopped in a crash
   console.log("Shutting down");
   stopLiveTracking();
+  stopRankTracking();
   stopBackupSchedule();
   closeDatabase();
 });

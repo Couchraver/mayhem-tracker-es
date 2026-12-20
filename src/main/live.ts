@@ -4,6 +4,7 @@ import * as db from "./db";
 import { getChampionData, loadSummonerSpellData, loadSummonerSpellKeys } from "./dragon";
 import { sendToRenderer } from "./ipc";
 import { getLiveGameRef, lcuJson, onLcuStatusChange } from "./lcu";
+import { requestLiveRanks } from "./ranks";
 import { mapNameForSkin } from "../shared/maps";
 import type { LcuStatus, LiveEvent, LiveGameSnapshot, LivePlayer } from "../shared/api";
 
@@ -344,6 +345,67 @@ function playerHistories(gameId: number | null, players: LivePlayer[]) {
   return histories;
 }
 
+function attachHistories(snapshot: LiveGameSnapshot): void {
+  const histories = playerHistories(snapshot.gameId, snapshot.players);
+  for (const player of snapshot.players) {
+    const history = histories[player.key];
+    if (!history) continue;
+    player.championRecord = history.champion;
+    player.overallRecord = history.overall;
+    player.gamesWithUs = history.withUs;
+    player.friendKey = history.friendKey;
+  }
+}
+
+// Whatever is on file now; anyone missing is asked for and shows up a poll or
+// two later
+function attachRanks(players: LivePlayer[]): void {
+  const puuids = players.flatMap((p) => (p.puuid && !p.isBot ? [p.puuid] : []));
+  requestLiveRanks(puuids);
+  const ranks = db.getPlayerRanks(puuids);
+  for (const player of players) player.rank = (player.puuid && ranks.get(player.puuid)) || null;
+}
+
+// The loading screen's ten players. The game isn't answering yet, so this is
+// the client's own roster: who is on each team and on which champion, with
+// nothing played so far. A player the client gives no id for is drawn by
+// champion alone.
+function loadingPlayers(gameData: any): LivePlayer[] {
+  const ours = new Set(db.getAllPuuids());
+  const team = (players: any, teamId: number): LivePlayer[] =>
+    (Array.isArray(players) ? players : []).map((player: any, index: number): LivePlayer => {
+      const puuid = typeof player?.puuid === "string" && player.puuid ? player.puuid : null;
+      const name = String(player?.gameName || player?.summonerName || "").trim();
+      return {
+        key: puuid || `${teamId}:${index}`,
+        name,
+        tagLine: String(player?.tagLine || "").trim() || null,
+        puuid,
+        championId: Number(player?.championId) || 0,
+        championName: "",
+        teamId,
+        isSelf: puuid !== null && ours.has(puuid),
+        isBot: false,
+        level: 0,
+        kills: 0,
+        deaths: 0,
+        assists: 0,
+        creepScore: 0,
+        items: new Array(7).fill(0),
+        isDead: false,
+        respawnTimer: 0,
+        spell1Id: Number(player?.spell1Id) || null,
+        spell2Id: Number(player?.spell2Id) || null,
+        championRecord: null,
+        overallRecord: null,
+        gamesWithUs: 0,
+        friendKey: null,
+        rank: null,
+      };
+    });
+  return [...team(gameData?.teamOne, 100), ...team(gameData?.teamTwo, 200)];
+}
+
 // Which map was rolled is only knowable while the game is running, so it gets
 // written down the first time we see it and read back by the recap afterwards.
 let storedMapFor: number | null = null;
@@ -372,6 +434,11 @@ async function buildSnapshot(): Promise<LiveGameSnapshot> {
     // Champion select is over and the loading screen is up: the client knows
     // there is a game, the game itself is not answering yet.
     snapshot.starting = session?.phase === "InProgress" || session?.phase === "GameStart";
+    if (snapshot.starting) {
+      snapshot.players = loadingPlayers(gameData);
+      attachHistories(snapshot);
+      attachRanks(snapshot.players);
+    }
     return snapshot;
   }
 
@@ -424,18 +491,12 @@ async function buildSnapshot(): Promise<LiveGameSnapshot> {
       overallRecord: null,
       gamesWithUs: 0,
       friendKey: null,
+      rank: null,
     };
   });
 
-  const histories = playerHistories(snapshot.gameId, snapshot.players);
-  for (const player of snapshot.players) {
-    const history = histories[player.key];
-    if (!history) continue;
-    player.championRecord = history.champion;
-    player.overallRecord = history.overall;
-    player.gamesWithUs = history.withUs;
-    player.friendKey = history.friendKey;
-  }
+  attachHistories(snapshot);
+  attachRanks(snapshot.players);
 
   const byName = new Map<string, LivePlayer>();
   for (const player of snapshot.players) {

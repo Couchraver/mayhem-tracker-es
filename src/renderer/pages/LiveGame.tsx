@@ -76,7 +76,9 @@ function LiveView({
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
-  const elapsed = snapshot.gameTime + Math.max(0, Math.floor((now - receivedAt) / 1000));
+  const elapsed = snapshot.inGame
+    ? snapshot.gameTime + Math.max(0, Math.floor((now - receivedAt) / 1000))
+    : 0;
 
   const teamKills = useMemo(() => {
     const totals = { 100: 0, 200: 0 } as Record<number, number>;

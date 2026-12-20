@@ -47,6 +47,7 @@ export {
 } from "./challenges";
 export { saveGameGrades, hasGameGrades } from "./grades";
 export type { GradeRow } from "./grades";
+export { savePlayerRank, getPlayerRanks, ranksCheckedBefore, getPlayersNeedingRank } from "./ranks";
 export { setGameMap, getGameMapName, getGameProfileIcon, getPlayerHistories } from "./live";
 export type { PlayerRef, PlayerHistory } from "./live";
 export { writeExportTo, importSummoners, importGames } from "./transfer";

@@ -7,8 +7,9 @@
 
 import type { CardSpec } from "./card";
 import type { ChallengeLevel } from "./challenges";
+import type { PlayerRank, RankTier } from "./rank";
 
-export type { CardSpec, ChallengeLevel };
+export type { CardSpec, ChallengeLevel, PlayerRank };
 
 export interface GameRecord {
   game_id: number;
@@ -194,6 +195,8 @@ export interface MatchParticipantRecord {
   // Mastery grade from the end-of-game screen. Only ours and our premades' are
   // ever known, and only for games played with the app open.
   grade?: string | null;
+  // Their ranked tier as last looked up, null until it has been
+  rank?: PlayerRank | null;
 }
 
 export interface MatchDetail {
@@ -443,6 +446,16 @@ export interface TrendsData {
   hours: { hour: number; games: number; wins: number }[];
   // 0 = Sunday, matching strftime('%w')
   weekdays: { weekday: number; games: number; wins: number }[];
+  enemyRanks: EnemyRankTrends;
+}
+
+// Results by how high the enemy team ranks on average
+export interface EnemyRankTrends {
+  // Lowest tier first, only the ones that have games
+  tiers: { tier: RankTier; games: number; wins: number }[];
+  // How far the background lookup has got
+  playersChecked: number;
+  playersTotal: number;
 }
 
 // Just enough of a game to draw a record's context line and open its match.
@@ -526,6 +539,7 @@ export interface GlobalChampionDetail {
 export interface ParsedParticipant {
   participantId: number;
   grade?: string | null;
+  rank?: PlayerRank | null;
   championId: number;
   teamId: number;
   puuid: string | null;
@@ -668,6 +682,7 @@ export interface LivePlayer {
   // there are enough of those to have earned a profile
   gamesWithUs: number;
   friendKey: string | null;
+  rank: PlayerRank | null;
 }
 
 export type LiveEventTone = "kill" | "objective" | "special";
@@ -1099,6 +1114,7 @@ export interface ElectronAPI {
   getSummonerSpellData: () => Promise<SummonerSpellData>;
   onStatusChanged: (callback: (status: LcuStatus) => void) => () => void;
   onGamesUpdated: (callback: () => void) => () => void;
+  onRanksUpdated: (callback: () => void) => () => void;
   getSetting: (key: string) => Promise<string | null>;
   isAutoStartSupported: () => Promise<boolean>;
   setSetting: (key: string, value: string) => Promise<void>;
@@ -1224,6 +1240,7 @@ export const INVOKE_CHANNELS = {
 export interface RendererEvents {
   "lcu:status-changed": LcuStatus;
   "lcu:games-updated": void;
+  "ranks:updated": void;
   "lcu:backfill-progress": BackfillProgress;
   "lcu:backfill-done": BackfillResult | { error: string };
   "live:changed": LiveGameSnapshot;

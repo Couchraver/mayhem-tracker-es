@@ -10,6 +10,7 @@ import type {
 } from "../../shared/api";
 import { db } from "./connection";
 import { applyQueueFilter, applySeasonFilter } from "./filters";
+import { getEnemyRankTrends } from "./ranks";
 
 // Poro-Snax (base and upgraded) is handed out for free, so it skews item stats
 const EXCLUDED_ITEM_IDS = [2052, 220013];
@@ -552,5 +553,5 @@ export function getTrendsData(queue?: number): TrendsData {
     `)
     .all(...params) as TrendsData["weekdays"];
 
-  return { daily, patches, hours, weekdays };
+  return { daily, patches, hours, weekdays, enemyRanks: getEnemyRankTrends(queue) };
 }
