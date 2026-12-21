@@ -143,7 +143,8 @@ export const BUILTIN_THEMES: Theme[] = [
       spark: "#0ac8b9",
       text: "#a09b8c",
       textBright: "#f0e6d2",
-      win: "#0ac8b9",
+      // The client's own colour for "Victory" in its match history
+      win: "#0acbe6",
       loss: "#d0525c",
       ally: "#1d94ad",
       enemy: "#b8434f",
