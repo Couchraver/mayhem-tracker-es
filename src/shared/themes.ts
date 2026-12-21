@@ -145,7 +145,8 @@ export const BUILTIN_THEMES: Theme[] = [
       textBright: "#f0e6d2",
       // The client's own colour for "Victory" in its match history
       win: "#0acbe6",
-      loss: "#d0525c",
+      // And for "Defeat", read off a compressed capture, so near rather than exact
+      loss: "#d63a54",
       ally: "#1d94ad",
       enemy: "#b8434f",
       damage: "#c2554c",
