@@ -275,6 +275,21 @@ export interface ThemeList {
   problems: { file: string; reason: string }[];
 }
 
+// Our results under one condition: alone, in the evening, on a support...
+export interface ConditionRow {
+  label: string;
+  games: number;
+  wins: number;
+  avgScore: number | null;
+}
+
+// Each group splits the same games one way
+export interface PlayConditions {
+  games: number;
+  winRate: number;
+  groups: { title: string; rows: ConditionRow[] }[];
+}
+
 export interface DashboardData {
   totalGames: number;
   time: TimeSpent;
@@ -437,6 +452,9 @@ export interface TeammateProfile extends Omit<TeammateStats, "champions"> {
   champions: TeammateChampionStats[];
   // The rest of the line covers both, with their wins. These are ours.
   together: { games: number; wins: number };
+  // The same games on our team, split by whether other regulars were there too
+  duo: { games: number; wins: number };
+  group: { games: number; wins: number };
   against: { games: number; wins: number };
   rank: PlayerRank | null;
 }
@@ -1111,6 +1129,7 @@ export interface ElectronAPI {
   getTeammateDetail: (key: string) => Promise<TeammateDetail | null>;
   getGlobalStats: (patch?: string, queue?: number) => Promise<GlobalStats>;
   getTrends: (queue?: number) => Promise<TrendsData>;
+  getPlayConditions: (queue?: number) => Promise<PlayConditions>;
   getRecords: (queue?: number, account?: string) => Promise<RecordsData>;
   getLiveGame: () => Promise<LiveGameSnapshot>;
   onLiveGame: (callback: (snapshot: LiveGameSnapshot) => void) => () => void;
@@ -1233,6 +1252,7 @@ export const INVOKE_CHANNELS = {
   getTeammateDetail: "db:teammate-detail",
   getGlobalStats: "db:global-stats",
   getTrends: "db:trends",
+  getPlayConditions: "db:play-conditions",
   getRecords: "db:records",
   getLiveGame: "live:snapshot",
   getGameRecap: "db:game-recap",

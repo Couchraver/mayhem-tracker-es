@@ -171,6 +171,12 @@ export function registerIpcHandlers() {
 
   handle("getTrends", (_event, queue) => db.getTrendsData(queue));
 
+  handle("getPlayConditions", async (_event, queue) => {
+    // Champions are grouped by class, which the champion data carries
+    await dragon.waitForChampionData();
+    return db.getPlayConditions(dragon.getChampionClasses(), queue);
+  });
+
   handle("getRecords", (_event, queue, account) => db.getRecords(queue, account));
 
   // A fresh look rather than the cached snapshot: the page can be opened in

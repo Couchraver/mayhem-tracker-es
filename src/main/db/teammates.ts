@@ -285,6 +285,20 @@ function tallyGroups(sides: GroupSide[]): TeammateGroup[] {
   return Array.from(groups.values());
 }
 
+// The regular teammates on our side in each game, by name: the people the
+// Friends list groups by, so a game counts as alone, duo or group the same way
+// here as there.
+export function getGameCompanions(): Map<number, string[]> {
+  const puuids = getAllPuuids();
+  const byGame = new Map<number, string[]>();
+  if (puuids.length === 0) return byGame;
+  for (const side of groupSides(puuids)) {
+    const id = side.roster[0].row.game_id;
+    byGame.set(id, [...(byGame.get(id) ?? []), ...side.roster.map(({ player }) => player.name)]);
+  }
+  return byGame;
+}
+
 export function getTeammateGroups(filter?: CareerFilter): TeammateGroup[] {
   const puuids = getAllPuuids();
   if (puuids.length === 0) return [];
@@ -421,6 +435,7 @@ export function getTeammateDetail(key: string): TeammateDetail | null {
 
   const byGame = new Map(theirs.map((row) => [row.game_id, row]));
   const { ourMatches, scoreRows } = sharedGameRows(Array.from(byGame.keys()));
+  const companions = getGameCompanions();
 
   interface ChampionTotals {
     games: number;
@@ -445,6 +460,8 @@ export function getTeammateDetail(key: string): TeammateDetail | null {
     assists: 0,
     champions: [] as ({ champion_id: number } & ChampionTotals)[],
     together: { games: 0, wins: 0 },
+    duo: { games: 0, wins: 0 },
+    group: { games: 0, wins: 0 },
     against: { games: 0, wins: 0 },
     rank: (first.puuid && getPlayerRanks([first.puuid]).get(first.puuid)) || null,
     lastPlayed: first.game_creation,
@@ -461,6 +478,13 @@ export function getTeammateDetail(key: string): TeammateDetail | null {
     const side = friend.together ? player.together : player.against;
     side.games++;
     if (row.win) side.wins++;
+    if (friend.together) {
+      // Duo is just the two of us among our regulars; anyone else and it's a group
+      const company = companions.get(row.game_id) ?? [];
+      const split = company.length > 1 ? player.group : player.duo;
+      split.games++;
+      if (row.win) split.wins++;
+    }
     player.kills += friend.kills;
     player.deaths += friend.deaths;
     player.assists += friend.assists;

@@ -9,6 +9,7 @@ import FriendDetail from "./pages/FriendDetail";
 import GroupDetail from "./pages/GroupDetail";
 import Trends from "./pages/Trends";
 import Records from "./pages/Records";
+import BestConditions from "./pages/BestConditions";
 import SeasonRecap from "./pages/SeasonRecap";
 import Challenges from "./pages/Challenges";
 import GlobalStats from "./pages/GlobalStats";
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/friends/:key" element={<FriendDetail />} />
           <Route path="/friends/groups/:key" element={<GroupDetail />} />
           <Route path="/trends" element={<Trends />} />
+          <Route path="/best" element={<BestConditions />} />
           <Route path="/records" element={<Records />} />
           <Route path="/season" element={<SeasonRecap />} />
           <Route path="/challenges" element={<Challenges />} />

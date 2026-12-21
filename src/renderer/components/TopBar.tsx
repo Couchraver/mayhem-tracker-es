@@ -37,6 +37,7 @@ const SECTIONS: { label: string; tabs: { to: string; label: string }[] }[] = [
     label: "My Stats",
     tabs: [
       { to: "/trends", label: "Trends" },
+      { to: "/best", label: "Your Best" },
       { to: "/records", label: "Records" },
       { to: SEASON_ROUTE, label: "Season" },
       { to: "/challenges", label: "Challenges" },

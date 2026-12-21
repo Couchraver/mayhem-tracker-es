@@ -36,6 +36,7 @@ export {
   getTeammateDetail,
 } from "./teammates";
 export { getRecords } from "./records";
+export { getPlayConditions } from "./conditions";
 export { getGameRecap } from "./recap";
 export { getSeasonRecap, getSeasons } from "./season";
 export {

@@ -97,10 +97,20 @@ export default function FriendDetail() {
 
           {/* items-center keeps the columns at content height, so the dividers
               stop short of the card's top and bottom edges */}
-          <div className="flex-1 flex items-center bg-lol-card rounded-xl border border-lol-border/60 divide-x divide-lol-border/60">
+          <div className="grid flex-1 grid-cols-3 items-center gap-y-1 rounded-xl border border-lol-border/60 bg-lol-card py-1">
             <SideRecord label="On your team" side={player.together} />
+            <SideRecord
+              label="As a duo"
+              side={player.duo}
+              hint="Just the two of you among your regulars"
+            />
+            <SideRecord
+              label="In a group"
+              side={player.group}
+              hint="With other regulars of yours on the team too"
+            />
             <SideRecord label="Against you" side={player.against} />
-            <div className="flex-1 px-4 py-2.5">
+            <div className="min-w-0 px-4 py-2.5">
               <div className="text-[11px] text-lol-text uppercase tracking-wider">Their KDA</div>
               <div className={`text-xl font-bold ${kdaColor(ratio)}`}>
                 {kdaRatio(player.kills, player.deaths, player.assists)}
@@ -114,7 +124,7 @@ export default function FriendDetail() {
                 per game
               </div>
             </div>
-            <div className="flex-1 px-4 py-2.5">
+            <div className="min-w-0 px-4 py-2.5">
               <div className="text-[11px] text-lol-text uppercase tracking-wider">
                 Their Avg Score
               </div>
@@ -163,9 +173,17 @@ export default function FriendDetail() {
 }
 
 // How we did with them on our side, or with them on the other
-function SideRecord({ label, side }: { label: string; side: { games: number; wins: number } }) {
+function SideRecord({
+  label,
+  side,
+  hint,
+}: {
+  label: string;
+  side: { games: number; wins: number };
+  hint?: string;
+}) {
   return (
-    <div className="flex-1 px-4 py-2.5">
+    <div className="min-w-0 px-4 py-2.5" title={hint}>
       <div className="text-[11px] text-lol-text uppercase tracking-wider">{label}</div>
       {side.games > 0 ? (
         <>
