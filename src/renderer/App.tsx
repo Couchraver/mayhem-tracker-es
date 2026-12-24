@@ -17,7 +17,9 @@ import GlobalChampionDetail from "./pages/GlobalChampionDetail";
 import Settings from "./pages/Settings";
 import GameCard from "./pages/GameCard";
 import SeasonCard from "./pages/SeasonCard";
+import ResultsPopup from "./pages/ResultsPopup";
 import { PLAYER_ROUTE } from "./lib/routes";
+import { POPUP_ROUTE } from "../shared/popup";
 import { GAME_CARD_ROUTE, SEASON_CARD_ROUTE } from "../shared/card";
 
 export default function App() {
@@ -45,6 +47,7 @@ export default function App() {
         {/* Outside the layout: these are drawn to be captured as images, not
             to be navigated to, so they carry no sidebar or title bar. */}
         <Route path={`${GAME_CARD_ROUTE}/:gameId`} element={<GameCard />} />
+        <Route path={`${POPUP_ROUTE}/:gameId`} element={<ResultsPopup />} />
         <Route path={`${SEASON_CARD_ROUTE}/:seasonId`} element={<SeasonCard />} />
       </Routes>
     </HashRouter>

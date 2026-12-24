@@ -11,7 +11,7 @@ Hasta la versión 1.17 se llamaba Mayhem Tracker (español). Está basado en [Ma
 - **Nota de maestría (S+, S, A…) de cada partida**, tuya y de tus premades
 - **Rango de cada jugador** desde la pantalla de carga, promedio de cada equipo y porcentaje de victorias según el nivel de los rivales. Es el rango actual de la Grieta, como guía aproximada: ARAM no tiene uno público
 - Estadísticas de campeones, aumentos y amigos, con porcentaje de victorias
-- **Comparación de los 10 jugadores** al terminar: daño, curación, daño recibido, mitigado y control. La app pasa sola a En vivo cuando carga una partida y se pone al frente con los resultados (se puede apagar)
+- **Comparación de los 10 jugadores** al terminar: daño, curación, daño recibido, mitigado y control. La app pasa sola a En vivo cuando carga una partida y avisa con una ventanita cuando están los resultados (se puede apagar)
 - **Perfil de los jugadores que te cruzas seguido** (3 partidas o más, contigo o en contra): clic en su nombre
 - Temas con colores, imagen de fondo y formas propias, que se pueden crear y compartir (ver [Temas](#temas))
 - Resúmenes de temporada y partidas exportables como imagen PNG

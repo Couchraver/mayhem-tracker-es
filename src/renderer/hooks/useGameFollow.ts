@@ -10,8 +10,8 @@ import { FOLLOW_GAMES_SETTING } from "../../shared/follow";
  *
  * It also moves the app along with the match: to the live page when one starts
  * loading, once per match so leaving the page sticks, and back to it for the
- * results. The window itself is never raised from here. That waits for the
- * match to end, and is the main process's call.
+ * results. The window itself is never raised from here: it only comes up when
+ * the results popup is clicked, which is the main process's business.
  */
 export function useGameFollow(): boolean {
   const navigate = useNavigate();

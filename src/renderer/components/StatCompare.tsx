@@ -111,8 +111,11 @@ export default function StatCompare({
               className="stat-fill"
               style={{
                 width: `${(value / max) * 100}%`,
-                ["--bar" as string]:
-                  player.teamId === ourTeam ? "var(--color-ally)" : "var(--color-enemy)",
+                ["--bar" as string]: player.isSelf
+                  ? "var(--color-self)"
+                  : player.teamId === ourTeam
+                    ? "var(--color-ally)"
+                    : "var(--color-enemy)",
               }}
             />
           </div>
@@ -121,6 +124,12 @@ export default function StatCompare({
       ))}
 
       <div className="mt-2 flex gap-4 px-2 text-[11px] text-lol-text">
+        {self >= 0 && (
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 bg-self" />
+            <span>You</span>
+          </span>
+        )}
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-2 bg-ally" />
           <span>Your team</span>

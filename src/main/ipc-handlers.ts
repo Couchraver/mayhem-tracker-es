@@ -10,6 +10,8 @@ import * as backup from "./backup";
 import { copyCardImage, exportCardImage } from "./export-image";
 import { importBackupFile } from "./import";
 import { refreshRank } from "./ranks";
+import { openResults } from "./results";
+import { closeResultsPopup, placeResultsPopup } from "./results-popup";
 import { getBackupDir, getLogDir, getThemesDir } from "./paths";
 import { exportTheme, importTheme, listThemes } from "./themes";
 import { openExternalUrl } from "./security";
@@ -383,6 +385,12 @@ export function registerIpcHandlers() {
   handle("openBackupFolder", () => {
     void shell.openPath(getBackupDir());
   });
+
+  handle("placeResults", (event, height) => placeResultsPopup(senderWindow(event), height));
+
+  handle("openResults", () => openResults());
+
+  handle("dismissResults", () => closeResultsPopup());
 
   handle("getThemes", () => listThemes());
 

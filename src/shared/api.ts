@@ -1201,6 +1201,11 @@ export interface ElectronAPI {
   getRecoveryReport: () => Promise<RecoveryReport | null>;
   openBackupFolder: () => Promise<void>;
   openLogsFolder: () => Promise<void>;
+  // The three the results popup calls: how tall it drew itself, that it was
+  // clicked, and that it was closed
+  placeResults: (height: number) => Promise<void>;
+  openResults: () => Promise<void>;
+  dismissResults: () => Promise<void>;
   getThemes: () => Promise<ThemeList>;
   // No error alongside success: false means the dialog was dismissed
   importTheme: () => Promise<{ success: boolean; id?: string; error?: string }>;
@@ -1287,6 +1292,9 @@ export const INVOKE_CHANNELS = {
   getRecoveryReport: "backup:recovery-report",
   openBackupFolder: "backup:open-folder",
   openLogsFolder: "app:open-logs-folder",
+  placeResults: "results:place",
+  openResults: "results:open",
+  dismissResults: "results:dismiss",
   getThemes: "themes:list",
   importTheme: "themes:import",
   exportTheme: "themes:export",

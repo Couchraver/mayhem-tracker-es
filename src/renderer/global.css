@@ -28,6 +28,9 @@
   --color-coin: #e0b04a;
   --color-ally: #5aa9e6;
   --color-enemy: #e5636e;
+  /* Our own bar when players are compared: the same in every theme, and the only
+     green one, so it is found without reading */
+  --color-self: #3ddc84;
 }
 
 body {
@@ -232,6 +235,22 @@ body {
 /* The game card gets a window of its own, sized to the card itself. Nothing
    scrolls there, so the root grows with its contents instead of being pinned to
    the viewport the way the app's own layout wants. */
+/* The results popup is only as big as its card, and what is around the card's
+   corners is the desktop */
+:root.popup-window body {
+  background: transparent;
+}
+
+/* As tall as what is in it, which is what the window is then sized to */
+:root.popup-window #root {
+  height: auto;
+  display: block;
+}
+
+:root.popup-window body::before {
+  content: none !important;
+}
+
 body.card-window #root {
   height: auto;
   display: block;

@@ -375,8 +375,8 @@ export default function Settings() {
             <div>
               <p className="text-sm text-lol-text-bright">Follow my games</p>
               <p className="text-xs text-lol-text mt-0.5">
-                Open the live view when a game starts loading, and bring the window to the front
-                with the results when it ends. It never comes forward while you are playing.
+                Open the live view when a game starts loading, and show a small window in the corner
+                of the screen when its results are in. Click it to see them, whenever suits you.
               </p>
             </div>
             <Switch

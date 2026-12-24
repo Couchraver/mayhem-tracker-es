@@ -201,7 +201,7 @@ app.whenReady().then(async () => {
   // Looks up the ranked tier of everyone in the stored games, as a rough read
   // on how strong each lobby was
   startRankTracking(win);
-  // Brings the window up with the results when a match ends
+  // Says when a match's results are in
   startResultsTracking(win);
   startBackupSchedule();
 });
