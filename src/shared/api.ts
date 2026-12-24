@@ -225,6 +225,7 @@ export interface ChampionStats {
   avg_assists: number;
   avg_damage: number;
   avg_gold: number;
+  avg_heal: number;
   // Null when none of the champion's games have a stored score
   avg_score: number | null;
   mvps: number;

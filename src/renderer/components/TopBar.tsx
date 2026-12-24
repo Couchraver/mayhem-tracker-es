@@ -9,7 +9,7 @@ import { APP_NAME } from "../../shared/app";
 import UpdateDialog from "./UpdateDialog";
 import WindowControls from "./WindowControls";
 import { LOCALE } from "../lib/format";
-import { PLAYER_ROUTE } from "../lib/routes";
+import { CHAMPION_ROUTE, MATCH_ROUTE, PLAYER_ROUTE } from "../lib/routes";
 import { AppIcon, SettingsIcon, RefreshIcon } from "./icons";
 
 const LIVE_ROUTE = "/live";
@@ -46,10 +46,14 @@ const SECTIONS: { label: string; tabs: { to: string; label: string }[] }[] = [
   },
 ];
 
+const FROM_A_MATCH = [PLAYER_ROUTE, MATCH_ROUTE, CHAMPION_ROUTE];
+
 // A detail page keeps its section and tab lit: /friends/someone is Friends, and
-// a player opened from a match is still about the matches
+// what is opened from a match is still about the matches
 function isWithin(pathname: string, to: string): boolean {
-  if (to === "/") return pathname === to || pathname.startsWith(`${PLAYER_ROUTE}/`);
+  if (to === "/") {
+    return pathname === to || FROM_A_MATCH.some((route) => pathname.startsWith(`${route}/`));
+  }
   return pathname === to || pathname.startsWith(`${to}/`);
 }
 

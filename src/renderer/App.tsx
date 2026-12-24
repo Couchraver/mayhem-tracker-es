@@ -18,7 +18,9 @@ import Settings from "./pages/Settings";
 import GameCard from "./pages/GameCard";
 import SeasonCard from "./pages/SeasonCard";
 import ResultsPopup from "./pages/ResultsPopup";
-import { PLAYER_ROUTE } from "./lib/routes";
+import MatchCard from "./pages/MatchCard";
+import ChampionProfile from "./pages/ChampionProfile";
+import { CHAMPION_ROUTE, MATCH_ROUTE, PLAYER_ROUTE } from "./lib/routes";
 import { POPUP_ROUTE } from "../shared/popup";
 import { GAME_CARD_ROUTE, SEASON_CARD_ROUTE } from "../shared/card";
 
@@ -30,6 +32,8 @@ export default function App() {
           <Route path="/" element={<MatchHistory />} />
           <Route path="/live" element={<LiveGame />} />
           <Route path={`${PLAYER_ROUTE}/:key`} element={<FriendDetail />} />
+          <Route path={`${MATCH_ROUTE}/:gameId`} element={<MatchCard />} />
+          <Route path={`${CHAMPION_ROUTE}/:championId`} element={<ChampionProfile />} />
           <Route path="/champions" element={<Champions />} />
           <Route path="/augments" element={<Augments />} />
           <Route path="/friends" element={<Friends />} />

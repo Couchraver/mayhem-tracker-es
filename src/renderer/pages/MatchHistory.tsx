@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useMemo, useRef, useLayoutEffect } from "react";
-import { useLocation, useNavigationType } from "react-router-dom";
+import { useLocation, useNavigationType, Link } from "react-router-dom";
 import { useMatches } from "../hooks/useMatches";
 import { useChampionData, getChampionName } from "../hooks/useChampions";
 import { useIpc } from "../hooks/useIpc";
@@ -44,7 +44,8 @@ import {
 } from "../components/icons";
 import FilterMenu, { FilterField } from "../components/FilterMenu";
 import { seasonName } from "../components/SeasonSelect";
-import { ExportImageMessage, useImageExport } from "../components/ExportImage";
+import { ExportImageMessage, useImageExport, ExportImageButton } from "../components/ExportImage";
+import { CHAMPION_ROUTE, MATCH_ROUTE } from "../lib/routes";
 import {
   LOCALE,
   WEEK_START,
@@ -874,6 +875,7 @@ export default function MatchHistory() {
             detail={expandedId === m.game_id ? detail : null}
             detailLoading={expandedId === m.game_id && detailLoading}
             puuids={puuids}
+            exporting={exporting}
             onToggle={() => toggleExpand(m.game_id)}
             onContextMenu={(e) => {
               e.preventDefault();
@@ -1163,6 +1165,7 @@ interface GameRowProps {
   detail: MatchDetail | null;
   detailLoading: boolean;
   puuids: string[] | null;
+  exporting: ReturnType<typeof useImageExport>;
   onToggle: () => void;
   onContextMenu: (e: React.MouseEvent) => void;
 }
@@ -1193,6 +1196,7 @@ function GameRow({
   detail,
   detailLoading,
   puuids,
+  exporting,
   onToggle,
   onContextMenu,
 }: GameRowProps) {
@@ -1201,6 +1205,14 @@ function GameRow({
   const isFavorite = !!match.favorite;
   const kda = kdaRatio(match.kills, match.deaths, match.assists);
   const augmentIds = parseAugmentIds(match.augment_ids);
+  const championName = getChampionName(champData, match.champion_id);
+  const card = { kind: "game", gameId: match.game_id } as const;
+  const championLink = {
+    to: `${CHAMPION_ROUTE}/${match.champion_id}`,
+    title: `See how you do with ${championName}`,
+    // Opens the champion, not the game it sits in
+    onClick: (e: React.MouseEvent) => e.stopPropagation(),
+  };
 
   const accent = isFavorite
     ? "bg-amber-400"
@@ -1212,10 +1224,19 @@ function GameRow({
 
   return (
     <div>
-      <button
+      {/* Not a button element, since the champion inside it is a link */}
+      <div
+        role="button"
+        tabIndex={0}
+        aria-expanded={expanded}
         onClick={onToggle}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+          e.preventDefault();
+          onToggle();
+        }}
         onContextMenu={onContextMenu}
-        className={`relative overflow-hidden w-full flex items-center gap-3 pl-4 pr-3 py-2.5 border border-lol-border/60 bg-lol-card hover:bg-lol-card-hover transition-colors text-left ${
+        className={`relative cursor-pointer overflow-hidden w-full flex items-center gap-3 pl-4 pr-3 py-2.5 border border-lol-border/60 bg-lol-card hover:bg-lol-card-hover transition-colors text-left ${
           expanded ? "rounded-t-lg" : "rounded-lg"
         }`}
       >
@@ -1227,7 +1248,9 @@ function GameRow({
         >
           {isRemake ? "RMK" : isWin ? "WIN" : "LOSS"}
         </div>
-        <ChampionIcon championId={match.champion_id} size={36} />
+        <Link {...championLink} className="shrink-0">
+          <ChampionIcon championId={match.champion_id} size={36} />
+        </Link>
         {/* Two 17px spells + the 2px gap match the portrait's 36px height */}
         <div className="flex flex-col gap-0.5 shrink-0">
           <SummonerSpellIcon spellId={match.spell1} size={17} />
@@ -1235,7 +1258,12 @@ function GameRow({
         </div>
         <div className="w-24 shrink-0">
           <div className="text-sm text-lol-text-bright truncate">
-            {getChampionName(champData, match.champion_id)}
+            <Link
+              {...championLink}
+              className="underline decoration-dotted decoration-1 underline-offset-2 hover:text-lol-gold hover:decoration-solid"
+            >
+              {championName}
+            </Link>
           </div>
           <GradeBadge grade={match.grade} className="mt-0.5" />
         </div>
@@ -1292,14 +1320,23 @@ function GameRow({
             {formatTimeAgo(match.game_creation)}
           </div>
         </div>
-      </button>
+      </div>
 
       {expanded && (
         <div className="mb-1 bg-lol-card rounded-b-lg border border-t-0 border-lol-border/60 p-3">
           {detailLoading ? (
             <div className="text-sm text-lol-text text-center py-4">Loading...</div>
           ) : detail ? (
-            <MatchScoreboard detail={detail} champData={champData} puuids={puuids} />
+            <>
+              <div className="mb-3 flex flex-wrap gap-2">
+                <Link to={`${MATCH_ROUTE}/${match.game_id}`} className="btn small">
+                  View card
+                </Link>
+                <ExportImageButton action="copy" card={card} exporting={exporting} />
+                <ExportImageButton action="save" card={card} exporting={exporting} />
+              </div>
+              <MatchScoreboard detail={detail} champData={champData} puuids={puuids} />
+            </>
           ) : null}
         </div>
       )}
