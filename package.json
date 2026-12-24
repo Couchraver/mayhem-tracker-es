@@ -1,6 +1,6 @@
 {
   "name": "mayhem-tracker",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "description": "Caosímetro: historial y estadísticas de ARAM: Caos",
   "license": "MIT",
   "main": "./out/main/index.js",
