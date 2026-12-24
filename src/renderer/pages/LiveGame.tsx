@@ -177,6 +177,8 @@ function RecapView({
   const [recap, setRecap] = useState<GameRecapData | null>(null);
   const [loading, setLoading] = useState(true);
   const exporting = useImageExport();
+  // What the players are compared by, which the exported image follows
+  const [stat, setStat] = useState<string>();
   // Set when a game finished but its results never turned up, so the page can
   // say why it is showing an older one
   const [gaveUp, setGaveUp] = useState(false);
@@ -253,8 +255,10 @@ function RecapView({
             recap={recap}
             champData={champData}
             puuids={puuids}
+            stat={stat}
+            onStat={setStat}
             heading={
-              <RecapHeading recap={recap} exporting={exporting}>
+              <RecapHeading recap={recap} stat={stat} exporting={exporting}>
                 <span className="text-xs text-lol-text">Meanwhile, the game before it:</span>
               </RecapHeading>
             }
@@ -287,8 +291,10 @@ function RecapView({
         recap={recap}
         champData={champData}
         puuids={puuids}
+        stat={stat}
+        onStat={setStat}
         heading={
-          <RecapHeading recap={recap} exporting={exporting}>
+          <RecapHeading recap={recap} stat={stat} exporting={exporting}>
             <RadioIcon className="h-3.5 w-3.5 text-lol-text" />
             <span className="text-xs text-lol-text">
               {gaveUp
@@ -307,14 +313,16 @@ function RecapView({
 // besides read it.
 function RecapHeading({
   recap,
+  stat,
   exporting,
   children,
 }: {
   recap: GameRecapData;
+  stat: string | undefined;
   exporting: ReturnType<typeof useImageExport>;
   children: ReactNode;
 }) {
-  const card = { kind: "game", gameId: recap.detail.game.game_id } as const;
+  const card = { kind: "game", gameId: recap.detail.game.game_id, stat } as const;
 
   return (
     <div className="flex items-center gap-2 px-1">

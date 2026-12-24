@@ -890,15 +890,10 @@ export interface GameRecap {
   challenges: RecapChallenge[];
 }
 
-// What the exported image is drawn from: the scoreboard and the line above it.
-// Deliberately not the recap — a card is about the game, not about where it
-// lands in a career.
+// What a game's exported image is drawn from: everything its page shows, and the
+// icon of the account that played it, as it was at the time
 export interface GameCardData {
-  detail: MatchDetail;
-  // Only known for games the app watched live, since nothing in the stored
-  // match says which of the three ARAM maps it was played on
-  mapName: string | null;
-  // The icon of the account that played it, as it was at the time
+  recap: GameRecap;
   profileIcon: number | null;
 }
 

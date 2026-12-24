@@ -20,7 +20,6 @@ import ChampionIcon from "./ChampionIcon";
 import AugmentIcon from "./AugmentIcon";
 import ItemIcon from "./ItemIcon";
 import SummonerSpellIcon from "./SummonerSpellIcon";
-import MultikillBadge from "./MultikillBadge";
 import { ScoreBadge } from "./ScoreCell";
 import GradeBadge from "./GradeBadge";
 import { RankBadge, TeamRank } from "./RankBadge";
@@ -28,23 +27,15 @@ import Kda from "./Kda";
 import PlayerName from "./PlayerName";
 
 const GRID_COLS = "grid-cols-[52px_minmax(80px,1fr)_52px_76px_110px_110px_56px_56px_176px_100px]";
-// An eleventh column is only affordable where the rows are laid out wider than
-// the app lays them out: at the app's own window size every column above is
-// already at its floor, so the extra would come out of the player name.
-const GRID_COLS_MULTIKILLS =
-  "grid-cols-[52px_minmax(80px,1fr)_52px_76px_110px_110px_56px_56px_176px_100px_92px]";
 
 export default function MatchScoreboard({
   detail,
   champData,
   puuids,
-  multikills = false,
 }: {
   detail: MatchDetail;
   champData: ChampionData;
   puuids: string[] | null;
-  // Off by default: only a caller that knows its rows are wide should ask
-  multikills?: boolean;
 }) {
   const participants = useMemo(
     () => parseParticipants(detail.participants, puuids),
@@ -88,7 +79,6 @@ export default function MatchScoreboard({
           champData={champData}
           scores={scores}
           patch={detail.game.game_version}
-          multikills={multikills}
         />
       ))}
     </div>
@@ -102,7 +92,6 @@ function TeamScoreboard({
   champData,
   scores,
   patch,
-  multikills,
 }: {
   teamId: number;
   players: ParsedParticipant[];
@@ -110,7 +99,6 @@ function TeamScoreboard({
   champData: ChampionData;
   scores: Map<number, ScoreBreakdown>;
   patch?: string | null;
-  multikills: boolean;
 }) {
   const isWin = players[0]?.win ?? false;
   const totals = useMemo(() => computeTeamTotals(players, scores), [players, scores]);
@@ -158,9 +146,7 @@ function TeamScoreboard({
 
       {/* Column headers */}
       <div
-        className={`px-3 py-1 border-b border-lol-border/50 grid ${
-          multikills ? GRID_COLS_MULTIKILLS : GRID_COLS
-        } gap-2 items-center text-[10px] text-lol-text uppercase tracking-wider`}
+        className={`px-3 py-1 border-b border-lol-border/50 grid ${GRID_COLS} gap-2 items-center text-[10px] text-lol-text uppercase tracking-wider`}
       >
         <span></span>
         <span>Player</span>
@@ -172,7 +158,6 @@ function TeamScoreboard({
         <span className="text-right">Heal</span>
         <span>Items</span>
         <span>Augments</span>
-        {multikills && <span>Multis</span>}
       </div>
 
       {/* Player rows */}
@@ -184,7 +169,6 @@ function TeamScoreboard({
           champData={champData}
           score={scores.get(p.participantId)}
           patch={patch}
-          multikills={multikills}
         />
       ))}
     </div>
@@ -250,22 +234,18 @@ function PlayerRow({
   champData,
   score,
   patch,
-  multikills,
 }: {
   player: ParsedParticipant;
   maxStats: { dmg: number; taken: number; gold: number; heal: number };
   champData: ChampionData;
   score?: ScoreBreakdown;
   patch?: string | null;
-  multikills: boolean;
 }) {
   const kda = kdaRatio(p.kills, p.deaths, p.assists);
 
   return (
     <div
-      className={`px-3 py-1.5 border-b border-lol-border/30 last:border-b-0 grid ${
-        multikills ? GRID_COLS_MULTIKILLS : GRID_COLS
-      } gap-2 items-center ${p.isSelf ? "border-l-2 border-l-lol-gold bg-lol-gold/5" : ""}`}
+      className={`px-3 py-1.5 border-b border-lol-border/30 last:border-b-0 grid ${GRID_COLS} gap-2 items-center ${p.isSelf ? "border-l-2 border-l-lol-gold bg-lol-gold/5" : ""}`}
     >
       {/* Champion + spells; two 15px spells and the 2px gap match the 32px portrait */}
       <div className="flex items-center gap-0.5">
@@ -337,19 +317,6 @@ function PlayerRow({
           <AugmentIcon key={i} augmentId={augId} size={22} patch={patch} />
         ))}
       </div>
-
-      {/* Multikills */}
-      {multikills && (
-        <div className="flex">
-          <MultikillBadge
-            compact
-            doubles={p.doubleKills}
-            triples={p.tripleKills}
-            quadras={p.quadraKills}
-            pentas={p.pentaKills}
-          />
-        </div>
-      )}
     </div>
   );
 }

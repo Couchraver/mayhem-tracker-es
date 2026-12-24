@@ -195,17 +195,11 @@ export function registerIpcHandlers() {
     return db.getGameRecap(gameId);
   });
 
-  // Backs the exported image: the scoreboard scores every player, which reads
-  // champion classes
+  // Backs the exported image, which scores every player like the page it copies
   handle("getGameCard", async (_event, gameId) => {
     await dragon.waitForChampionData();
-    const detail = db.getMatchDetail(gameId);
-    if (!detail) return null;
-    return {
-      detail,
-      mapName: db.getGameMapName(gameId),
-      profileIcon: db.getGameProfileIcon(gameId),
-    };
+    const recap = db.getGameRecap(gameId);
+    return recap && { recap, profileIcon: db.getGameProfileIcon(gameId) };
   });
 
   handle("getSeasonRecap", (_event, seasonId, queue, account) =>

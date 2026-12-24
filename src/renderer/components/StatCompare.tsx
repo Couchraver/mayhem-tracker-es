@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { ChampionData, MatchParticipantRecord, ParsedParticipant } from "../lib/types";
 import { parseParticipants } from "../lib/participants";
 import { getChampionName } from "../hooks/useChampions";
@@ -54,12 +54,16 @@ export default function StatCompare({
   participants,
   champData,
   puuids,
+  selected = STATS[0].key,
+  onSelect,
 }: {
   participants: MatchParticipantRecord[];
   champData: ChampionData;
   puuids: string[] | null;
+  // Held by the page, so an image of it can show the same stat
+  selected?: string;
+  onSelect?: (key: string) => void;
 }) {
-  const [selected, setSelected] = useState(STATS[0].key);
   const players = useMemo(() => parseParticipants(participants, puuids), [participants, puuids]);
   const stats = STATS.filter((stat) => players.some((p) => stat.value(p) != null));
   const stat = stats.find((s) => s.key === selected) ?? stats[0];
@@ -78,7 +82,7 @@ export default function StatCompare({
         {stats.map((s) => (
           <button
             key={s.key}
-            onClick={() => setSelected(s.key)}
+            onClick={() => onSelect?.(s.key)}
             title={s.hint}
             className={`tab ${s === stat ? "on" : ""}`}
           >

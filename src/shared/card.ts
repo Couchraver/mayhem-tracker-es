@@ -14,10 +14,11 @@ export const GAME_CARD_ROUTE = "/card";
 
 export const SEASON_CARD_ROUTE = "/season-card";
 
-// What a card is of: one game's scoreboard, or a season's recap under the same
+// What a card is of: one game's recap as its page shows it, or a season's recap under the same
 // filters and options the Season Recap page had selected.
 export type CardSpec =
-  | { kind: "game"; gameId: number }
+  // `stat` is the one its players are being compared by, damage when left out
+  | { kind: "game"; gameId: number; stat?: string }
   | {
       kind: "season";
       seasonId: string;
@@ -28,7 +29,10 @@ export type CardSpec =
     };
 
 export function cardRoute(card: CardSpec): string {
-  if (card.kind === "game") return `${GAME_CARD_ROUTE}/${card.gameId}`;
+  if (card.kind === "game") {
+    const stat = card.stat ? `?stat=${encodeURIComponent(card.stat)}` : "";
+    return `${GAME_CARD_ROUTE}/${card.gameId}${stat}`;
+  }
   const params = new URLSearchParams();
   if (card.queue != null) params.set("queue", String(card.queue));
   if (card.account) params.set("account", card.account);

@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import type { GameCardData } from "../lib/types";
 import { useChampionData } from "../hooks/useChampions";
 import { useCardCapture, useLookupGrace } from "../hooks/useCardCapture";
 import { formatDateTime, formatDuration } from "../lib/format";
-import MatchScoreboard from "../components/MatchScoreboard";
+import GameRecap from "../components/GameRecap";
 import { APP_NAME } from "../../shared/app";
 import SummonerIcon from "../components/SummonerIcon";
 
 /**
- * The scoreboard on its own, with no sidebar, no scrolling and nothing
- * interactive: this route exists so the main process can photograph it.
+ * A game's page on its own, with no menu and no scrolling: this route exists so
+ * the main process can photograph it. It is the same recap the page draws, so an
+ * exported image is what was on screen when the button was pressed.
  */
 export default function GameCard() {
   const { gameId } = useParams<{ gameId: string }>();
+  const [search] = useSearchParams();
   const id = Number(gameId);
   const validId = Number.isFinite(id);
   const champData = useChampionData();
@@ -53,14 +55,15 @@ export default function GameCard() {
 
   if (!drawn) return <div className="p-6 text-sm text-lol-text">Drawing...</div>;
 
-  // The two team panels are the card, so they get the width to themselves —
-  // a panel around them would only draw a box around a box.
   return (
     <div ref={root} className="w-full p-6">
-      <CardHeading card={card} puuids={puuids} />
-      <div className="mt-3">
-        <MatchScoreboard detail={card.detail} champData={champData} puuids={puuids} multikills />
-      </div>
+      <GameRecap
+        recap={card.recap}
+        champData={champData}
+        puuids={puuids}
+        stat={search.get("stat") ?? undefined}
+        heading={<CardHeading card={card} puuids={puuids} />}
+      />
     </div>
   );
 }
@@ -69,7 +72,7 @@ export default function GameCard() {
 // scoreboard itself doesn't say, which the app never has to state because the
 // answer is always "yours, and you were there". An image outlives both.
 function CardHeading({ card, puuids }: { card: GameCardData; puuids: string[] | null }) {
-  const { game, participants } = card.detail;
+  const { game, participants } = card.recap.detail;
   const self = participants?.find(
     (p) => p.puuid != null && (p.puuid === game.puuid || puuids?.includes(p.puuid)),
   );
@@ -90,10 +93,10 @@ function CardHeading({ card, puuids }: { card: GameCardData; puuids: string[] | 
           </span>
         )}
         <span>{formatDateTime(game.game_creation)}</span>
-        {card.mapName && (
+        {card.recap.mapName && (
           <>
             <Dot />
-            <span>{card.mapName}</span>
+            <span>{card.recap.mapName}</span>
           </>
         )}
         <Dot />

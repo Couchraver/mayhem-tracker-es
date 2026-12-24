@@ -75,11 +75,16 @@ export default function GameRecap({
   champData,
   puuids,
   heading,
+  stat,
+  onStat,
 }: {
   recap: GameRecapData;
   champData: ChampionData;
   puuids: string[] | null;
   heading?: ReactNode;
+  // What the players are compared by
+  stat?: string;
+  onStat?: (key: string) => void;
 }) {
   const { detail, career, champion, session, streak } = recap;
   const stats = detail.stats;
@@ -246,7 +251,13 @@ export default function GameRecap({
       {/* Right under the headline: who did how much is what gets checked first,
           and the client makes it hard to find */}
       <Panel title="Compare players" icon={<UsersIcon className="h-3 w-3" />} accent="sky">
-        <StatCompare participants={detail.participants} champData={champData} puuids={puuids} />
+        <StatCompare
+          participants={detail.participants}
+          champData={champData}
+          puuids={puuids}
+          selected={stat}
+          onSelect={onStat}
+        />
       </Panel>
 
       {recap.milestones.length > 0 && (
@@ -346,15 +357,7 @@ export default function GameRecap({
                       streak.kind === "win" ? "text-lol-win" : "text-lol-loss"
                     }`}
                   >
-                    {streak.length}{" "}
-                    {streak.kind === "win"
-                      ? streak.length === 1
-                        ? "win"
-                        : "wins"
-                      : streak.length === 1
-                        ? "loss"
-                        : "losses"}{" "}
-                    in a row
+                    {streakLabel(streak)}
                   </div>
                   <div className="text-[11px] text-lol-text">
                     {streak.isRecord
@@ -412,6 +415,11 @@ export default function GameRecap({
       </Panel>
     </div>
   );
+}
+
+function streakLabel({ kind, length }: { kind: "win" | "loss"; length: number }): string {
+  if (length === 1) return kind === "win" ? "1 win in a row" : "1 loss in a row";
+  return `${length} ${kind === "win" ? "wins" : "losses"} in a row`;
 }
 
 function sessionSubtitle(games: number, spent: number): string {
@@ -527,8 +535,7 @@ function ChallengeCard({ challenge }: { challenge: RecapChallenge }) {
                 className="font-semibold"
                 style={{ color: CHALLENGE_LEVEL_COLORS[challenge.currentLevel] }}
               >
-                {challengeLevelName(challenge.previousLevel)} to{" "}
-                {challengeLevelName(challenge.currentLevel)}
+                {`${challengeLevelName(challenge.previousLevel)} to ${challengeLevelName(challenge.currentLevel)}`}
               </span>
             ) : challenge.nextThreshold == null ? (
               `${formatChallengeValue(challenge.currentValue)} · complete`

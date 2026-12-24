@@ -23,7 +23,8 @@ export default function MatchCard() {
     window.api.getAllSummonerPuuids().then(setPuuids);
   }, []);
 
-  const card = { kind: "game", gameId: id } as const;
+  const [stat, setStat] = useState<string>();
+  const card = { kind: "game", gameId: id, stat } as const;
   const heading = (
     <div className="flex items-center gap-2">
       <BackButton />
@@ -39,7 +40,14 @@ export default function MatchCard() {
   return (
     <div className="max-w-7xl">
       {recap ? (
-        <GameRecap recap={recap} champData={champData} puuids={puuids} heading={heading} />
+        <GameRecap
+          recap={recap}
+          champData={champData}
+          puuids={puuids}
+          stat={stat}
+          onStat={setStat}
+          heading={heading}
+        />
       ) : (
         <div className="space-y-4">
           {heading}
