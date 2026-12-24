@@ -1,6 +1,7 @@
-import type { RecordsData, RecordMatchRef, StreakRecord } from "../../shared/api";
+import type { RecordsData, RecordMatchRef, RecordsPage, StreakRecord } from "../../shared/api";
 import { db } from "./connection";
 import { applyQueueFilter } from "./filters";
+import { getPeaks } from "./live-stats";
 
 // One row per counted game, oldest first: everything a whole-career walk needs
 // and nothing it doesn't. Records and the post-game recap both read the library
@@ -80,18 +81,14 @@ export function careerRows(filter: CareerFilter = {}): CareerRow[] {
     .all(...where.params) as CareerRow[];
 }
 
-export function getRecords(queue?: number, account?: string): RecordsData {
-  return computeRecords(careerRows({ queue, account }));
+export function getRecords(queue?: number, account?: string): RecordsPage {
+  const rows = careerRows({ queue, account });
+  return { ...computeRecords(rows), peaks: getPeaks(rows) };
 }
 
-// The trophy case: best single-game marks and longest streaks, from one
-// chronological pass over our own rows — streaks need the ordering anyway, and
-// the maxima fall out of the same loop. On ties the earliest game keeps the
-// record, so a mark has to be strictly beaten to change hands. Takes the rows
-// rather than reading them so a season recap can ask the same of its slice.
-export function computeRecords(rows: CareerRow[]): RecordsData {
-  // Just enough of the game to render a record's context and open its match
-  const matchOf = (r: CareerRow): RecordMatchRef => ({
+// Just enough of a game to render a record's context and open its match
+export function matchRef(r: CareerRow): RecordMatchRef {
+  return {
     game_id: r.game_id,
     game_creation: r.game_creation,
     game_duration: r.game_duration,
@@ -101,8 +98,15 @@ export function computeRecords(rows: CareerRow[]): RecordsData {
     kills: r.kills,
     deaths: r.deaths,
     assists: r.assists,
-  });
+  };
+}
 
+// The trophy case: best single-game marks and longest streaks, from one
+// chronological pass over our own rows — streaks need the ordering anyway, and
+// the maxima fall out of the same loop. On ties the earliest game keeps the
+// record, so a mark has to be strictly beaten to change hands. Takes the rows
+// rather than reading them so a season recap can ask the same of its slice.
+export function computeRecords(rows: CareerRow[]): RecordsData {
   const bests: RecordsData["bests"] = {
     kills: null,
     deaths: null,
@@ -125,7 +129,7 @@ export function computeRecords(rows: CareerRow[]): RecordsData {
   ) => {
     if (value == null) return;
     const best = bests[key];
-    if (!best || better(value, best.value)) bests[key] = { value, match: matchOf(row) };
+    if (!best || better(value, best.value)) bests[key] = { value, match: matchRef(row) };
   };
 
   let winStreak: StreakRecord | null = null;
@@ -159,7 +163,7 @@ export function computeRecords(rows: CareerRow[]): RecordsData {
       length: run.length,
       start: run.start,
       end: r.game_creation,
-      match: matchOf(r),
+      match: matchRef(r),
     };
     if (r.win) {
       if (!winStreak || run.length > winStreak.length) winStreak = record;

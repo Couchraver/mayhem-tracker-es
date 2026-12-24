@@ -7,6 +7,7 @@
 
 import type { CardSpec } from "./card";
 import type { ChallengeLevel } from "./challenges";
+import type { LiveStatKey } from "./live-stats";
 import type { PlayerRank, RankTier } from "./rank";
 import type { Theme } from "./themes";
 
@@ -553,6 +554,18 @@ export interface RecordsData {
   lossStreak: StreakRecord | null;
 }
 
+// The highest one of our champion's stats has been in any game
+export interface PeakRecord {
+  key: LiveStatKey;
+  value: number;
+  match: RecordMatchRef;
+}
+
+export interface RecordsPage extends RecordsData {
+  // Only the games the app was open for, so this can be empty
+  peaks: PeakRecord[];
+}
+
 export interface GlobalStats {
   champions: { champion_id: number; games: number; wins: number }[];
   augments: { augment_id: number; picks: number; wins: number }[];
@@ -871,11 +884,28 @@ export interface RecapChallenge {
   iconPath: string;
 }
 
+export interface FinalStat {
+  key: LiveStatKey;
+  value: number;
+  // The highest it got during the game, which may be past what it ended on
+  peak: number;
+  // Whether that is the highest it has got in any game
+  record: boolean;
+}
+
+export interface FinalStats {
+  // Seconds into the game of the last reading
+  gameTime: number;
+  stats: FinalStat[];
+}
+
 export interface GameRecap {
   detail: MatchDetail;
   // Only known for games the app watched live, since nothing in the stored
   // match says which of the three ARAM maps it was played on
   mapName: string | null;
+  // How our champion ended the game. Null without the app open to see it.
+  finalStats: FinalStats | null;
   score: number | null;
   scoreBadge: "MVP" | "ACE" | null;
   // Empty for a remake, which sets no records and crosses no milestones
@@ -1126,7 +1156,7 @@ export interface ElectronAPI {
   getGlobalStats: (patch?: string, queue?: number) => Promise<GlobalStats>;
   getTrends: (queue?: number) => Promise<TrendsData>;
   getPlayConditions: (queue?: number) => Promise<PlayConditions>;
-  getRecords: (queue?: number, account?: string) => Promise<RecordsData>;
+  getRecords: (queue?: number, account?: string) => Promise<RecordsPage>;
   getLiveGame: () => Promise<LiveGameSnapshot>;
   onLiveGame: (callback: (snapshot: LiveGameSnapshot) => void) => () => void;
   getGameRecap: (gameId?: number) => Promise<GameRecap | null>;

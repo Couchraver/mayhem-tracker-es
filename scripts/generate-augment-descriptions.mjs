@@ -652,6 +652,22 @@ function trimBreaks(text) {
 // the same way RiotText already drops tags it doesn't know.
 const TEXTICONS = `${CDRAGON}/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/fonts/texticons/lol`;
 const ICON_CATEGORIES = ["statsicon", "gameplay", "champion", "challenges", "ranks"];
+// The stats the app shows on its own, wanted whether or not an augment uses them
+const STAT_ICONS = [
+  "scalead",
+  "scaleah",
+  "scaleap",
+  "scaleapen",
+  "scalearmor",
+  "scaleas",
+  "scalecrit",
+  "scalehealth",
+  "scalels",
+  "scalempen",
+  "scalemr",
+  "scalems",
+  "scalesv",
+];
 const ICON_MARKER = /%i:([A-Za-z0-9_]+)%/g;
 
 async function listIconCategory(category) {
@@ -669,7 +685,7 @@ async function listIconCategory(category) {
 }
 
 async function fetchIcons(descriptions) {
-  const wanted = new Set();
+  const wanted = new Set(STAT_ICONS);
   for (const text of Object.values(descriptions)) {
     for (const [, name] of text.matchAll(ICON_MARKER)) wanted.add(name.toLowerCase());
   }

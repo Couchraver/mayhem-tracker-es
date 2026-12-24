@@ -1,6 +1,7 @@
 import fs from "fs";
 import { db } from "./connection";
 import { insertGameFull } from "./ingest";
+import { exportLiveStats, importLiveStats } from "./live-stats";
 import { unpackRaw } from "./payloads";
 import { upsertSummoner } from "./summoner";
 
@@ -51,6 +52,8 @@ export async function writeExportTo(filePath: string): Promise<number> {
         const game = unpackRaw(row.raw_gz);
         if (!game) continue;
         game._ownerPuuid = row.puuid;
+        const liveStats = exportLiveStats(row.game_id);
+        if (liveStats) game._liveStats = liveStats;
         chunk += (count === 0 ? "" : ",") + JSON.stringify(game);
         count++;
       }
@@ -82,7 +85,10 @@ export function importGames(games: { game: any; owner: string }[]): number {
   let imported = 0;
   db.transaction(() => {
     for (const { game, owner } of games) {
-      if (insertGameFull(game, owner)) imported++;
+      // Ours rather than part of the payload, so it isn't stored inside it
+      const { _liveStats: liveStats, ...payload } = game;
+      if (insertGameFull(payload, owner)) imported++;
+      if (liveStats) importLiveStats(payload.gameId, liveStats);
     }
   })();
   return imported;

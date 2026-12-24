@@ -13,6 +13,7 @@ import { getTimeSpent } from "./time-spent";
 import { ARAM_S_GRADE_CHALLENGE_ID } from "../../shared/challenges";
 import { getGameChallenges } from "./challenges";
 import { getGameMapName } from "./live";
+import { getFinalStats } from "./live-stats";
 import { getMatchDetail } from "./matches";
 import { type CareerRow, higher, lower, careerRows } from "./records";
 
@@ -453,6 +454,7 @@ export function getGameRecap(gameId?: number): GameRecap | null {
   return {
     detail,
     mapName: getGameMapName(id),
+    finalStats: getFinalStats(id, rows),
     score: detail.stats?.score ?? null,
     scoreBadge: detail.stats?.score_badge ?? null,
     placements: row ? buildPlacements(rows, row) : [],

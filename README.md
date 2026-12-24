@@ -13,6 +13,7 @@ Hasta la versión 1.17 se llamaba Mayhem Tracker (español). Está basado en [Ma
 - Estadísticas de campeones, aumentos y amigos, con porcentaje de victorias
 - **Comparación de los 10 jugadores** al terminar: daño, curación, daño recibido, mitigado y control. La app pasa sola a En vivo cuando carga una partida y avisa con una ventanita cuando están los resultados (se puede apagar)
 - **Tarjeta de cualquier partida**, con la comparación de los 10, para ver o copiar como imagen, y **ficha de cada campeón** con un clic en su nombre desde el historial
+- **Cómo terminaste** cada partida (daño de ataque, penetración, letalidad, poder de habilidad, vida...) y **tus máximos** de cada estadística, con la partida en que los lograste. El juego solo da estos datos mientras se juega, así que hace falta tener la app abierta
 - **Perfil de los jugadores que te cruzas seguido** (3 partidas o más, contigo o en contra): clic en su nombre
 - Temas con colores, imagen de fondo y formas propias, que se pueden crear y compartir (ver [Temas](#temas))
 - Resúmenes de temporada y partidas exportables como imagen PNG

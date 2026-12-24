@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { useIpc } from "../hooks/useIpc";
+import { useKeepScroll } from "../hooks/useKeepScroll";
 import { useViewState } from "../hooks/useViewState";
 import { useChampionData, getChampionName } from "../hooks/useChampions";
-import type { ChampionData, MatchDetail, RecordMatchRef, RecordsData } from "../lib/types";
+import type { ChampionData, MatchDetail, RecordMatchRef, RecordsPage } from "../lib/types";
 import ChampionIcon from "../components/ChampionIcon";
 import MatchScoreboard from "../components/MatchScoreboard";
 import QueueSelect, { queueLabel } from "../components/QueueSelect";
 import AccountSelect from "../components/AccountSelect";
 import { RecordCard, recordCards, recordDate, streakCard } from "../components/RecordCard";
-import { XIcon } from "../components/icons";
+import Panel from "../components/Panel";
+import PeakStats from "../components/PeakStats";
+import { TrophyIcon, XIcon } from "../components/icons";
 import { LOCALE, formatDuration } from "../lib/format";
 import Kda from "../components/Kda";
 
@@ -90,7 +93,7 @@ export default function Records() {
   const [queue, setQueue] = useViewState<number | undefined>("records.queue", undefined);
   const [account, setAccount] = useViewState<string | undefined>("records.account", undefined);
 
-  const { data, refetch } = useIpc<RecordsData>(
+  const { data, refetch } = useIpc<RecordsPage>(
     () => window.api.getRecords(queue, account),
     [queue, account],
   );
@@ -107,6 +110,8 @@ export default function Records() {
     return unsub;
   }, [refetch]);
 
+  useKeepScroll(data != null);
+
   if (!data) {
     return <div className="text-lol-text text-center mt-20">Loading...</div>;
   }
@@ -114,7 +119,8 @@ export default function Records() {
   // The filters stay on screen even with nothing to show, so a selection that
   // happens to hold no games can be undone
   const header = (
-    <div className="flex items-center justify-between">
+    // Tall enough for the filters before they arrive, so nothing under them moves
+    <div className="flex min-h-[34px] items-center justify-between">
       <h1 className="text-xl font-bold text-lol-text-bright">Records</h1>
       <div className="flex items-center gap-3">
         <span className="text-xs text-lol-text">
@@ -151,6 +157,15 @@ export default function Records() {
   return (
     <div className="max-w-7xl space-y-4">
       {header}
+
+      <Panel
+        title="Your peaks"
+        subtitle="the highest each stat has been"
+        icon={<TrophyIcon className="h-3 w-3" />}
+        accent="gold"
+      >
+        <PeakStats peaks={data.peaks} champData={champData} />
+      </Panel>
 
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-stretch">
         {cards.map(({ key, ...card }) => (

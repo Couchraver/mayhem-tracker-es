@@ -163,6 +163,17 @@ function createTables() {
       map_skin TEXT NOT NULL
     );
 
+    -- Our champion's stats as the running game last gave them, with each one's
+    -- extremes, as JSON in Riot's own field names. Rows land here only while the
+    -- app watches a game, and nothing can rebuild them, so the export has them.
+    CREATE TABLE IF NOT EXISTS live_stats (
+      game_id   INTEGER PRIMARY KEY,
+      game_time INTEGER NOT NULL,
+      final     TEXT NOT NULL,
+      high      TEXT NOT NULL,
+      low       TEXT NOT NULL
+    );
+
     -- The last challenge payload the client answered with, so the tab has
     -- something to draw when the client isn't running. One row, always id 1.
     -- Stored as JSON rather than columns because it's Riot's shape, not ours,

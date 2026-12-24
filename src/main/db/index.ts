@@ -51,5 +51,6 @@ export type { GradeRow } from "./grades";
 export { savePlayerRank, getPlayerRanks, ranksCheckedBefore, getPlayersNeedingRank } from "./ranks";
 export { setGameMap, getGameMapName, getGameProfileIcon, getPlayerHistories } from "./live";
 export type { PlayerRef, PlayerHistory } from "./live";
+export { saveLiveStats } from "./live-stats";
 export { writeExportTo, importSummoners, importGames } from "./transfer";
 export { repairPuuids } from "./repair";

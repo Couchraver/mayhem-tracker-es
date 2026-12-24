@@ -32,6 +32,7 @@ import ChampionIcon from "./ChampionIcon";
 import ItemIcon from "./ItemIcon";
 import AugmentIcon from "./AugmentIcon";
 import MatchScoreboard from "./MatchScoreboard";
+import FinalStats from "./FinalStats";
 import StatCompare from "./StatCompare";
 import MultikillBadge from "./MultikillBadge";
 import Panel from "./Panel";
@@ -259,6 +260,17 @@ export default function GameRecap({
           onSelect={onStat}
         />
       </Panel>
+
+      {recap.finalStats && (
+        <Panel
+          title="How you finished"
+          subtitle={`at minute ${formatDuration(recap.finalStats.gameTime)}`}
+          icon={<SwordsIcon className="h-3 w-3" />}
+          accent="gold"
+        >
+          <FinalStats stats={recap.finalStats.stats} />
+        </Panel>
+      )}
 
       {recap.milestones.length > 0 && (
         <div className="flex flex-wrap gap-2">

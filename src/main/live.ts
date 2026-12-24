@@ -6,6 +6,7 @@ import { sendToRenderer } from "./ipc";
 import { getLiveGameRef, lcuJson, onLcuStatusChange } from "./lcu";
 import { requestLiveRanks } from "./ranks";
 import { mapNameForSkin } from "../shared/maps";
+import { MAYHEM_QUEUE_IDS } from "../shared/queues";
 import type { LcuStatus, LiveEvent, LiveGameSnapshot, LivePlayer } from "../shared/api";
 
 // --- The in-game API ------------------------------------------------------
@@ -473,6 +474,11 @@ async function buildSnapshot(): Promise<LiveGameSnapshot> {
   if (snapshot.gameId && snapshot.mapSkin && storedMapFor !== snapshot.gameId) {
     db.setGameMap(snapshot.gameId, snapshot.mapId, snapshot.mapSkin);
     storedMapFor = snapshot.gameId;
+  }
+
+  // What our champion's stats end up at is gone the moment the game closes
+  if (snapshot.gameId && MAYHEM_QUEUE_IDS.includes(snapshot.queueId ?? 0)) {
+    db.saveLiveStats(snapshot.gameId, snapshot.gameTime, data?.activePlayer?.championStats);
   }
 
   return snapshot;
